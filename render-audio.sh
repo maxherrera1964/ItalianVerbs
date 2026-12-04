@@ -26,6 +26,10 @@
 
 set -euo pipefail
 
+# Homebrew's folders aren't always on PATH when this is launched by
+# double-clicking Crea_audio.command — add them so an installed ffmpeg is found.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
 SCRIPT_FILE="${1:-}"
 VOICE="${2:-Paola (Enhanced)}"
 EN_VOICE="${3:-Samantha}"
