@@ -12588,8 +12588,7 @@ function irrInSelection(v){
 }
 function regInSelection(v){
   if(!S.tenses.length) return v.reg;
-  const ts=selTensesFor(v);
-  return ts.length>0 && ts.every(t=>!irregularIn(v,t));
+  return selTensesFor(v).some(t=>!irregularIn(v,t));   // regular in at least one selected tense (buildDeck keeps only those tenses)
 }
 
 /* ---- verb filters ----
