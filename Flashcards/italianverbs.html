@@ -10183,17 +10183,12 @@ function buildAudioScript(){
         const f  = audioAgree(form(v,t,s.i), s.fem);
         const end = t==="imperativo" ? "" : ".";       // the form already ends in "!" for a command
         // conjugated form → an everyday sentence using it → that sentence in English
-<<<<<<< HEAD:italianverbs.html
-        const g = genSentenceFixed(v, t, s.i, s.i===2 ? s.fem : undefined);
-        lines.push((s.pn ? s.pn+" " : "")+f+end+" [[slnc 500]] "+g.it+" [[slnc "+(g.en ? itPause : 700)+"]]");
-=======
         // one bad sentence must never sink the whole export: fall back to the bare form
         let g;
         try{ g = genSentenceFixed(v, t, s.i, s.i===2 ? s.fem : undefined); }
         catch(err){ console.warn("audio export: no sentence for "+v.inf+" / "+t+" / "+s.i, err); g = null; }
         if(!g){ lines.push((s.pn ? s.pn+" " : "")+f+end+" [[slnc "+gap+"]]"); return; }
-        lines.push((s.pn ? s.pn+" " : "")+f+end+" [[slnc 500]] "+g.it+" [[slnc 700]]");
->>>>>>> origin/main:Flashcards/italianverbs.html
+        lines.push((s.pn ? s.pn+" " : "")+f+end+" [[slnc 500]] "+g.it+" [[slnc "+(g.en ? itPause : 700)+"]]");
         if(g.en) lines.push("¶EN¶ "+g.en+" [[slnc "+gap+"]]");
       });
     });
