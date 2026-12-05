@@ -322,26 +322,37 @@ setup_helper() {
 }
 
 # One worker: speak every piece in a chunk file ("<text><TAB><aiff><TAB><cache>"
-# per line) with one voice, then store each in the cache as lossless ALAC.
-# Missing results from the helper are redone with say.
+# per line) with one voice, storing each in the cache (lossless ALAC) the
+# moment it is spoken — so progress shows as it goes, and a run that is
+# stopped keeps every piece finished so far. Pieces the helper didn't
+# produce are then redone with say.
 cat > "$WORK/synth_chunk.sh" << 'HELPER_EOF'
 #!/bin/bash
 set -uo pipefail
-voice="$1"; chunk="$2"; tag="$3"
-if [ -n "${RA_HELPER:-}" ]; then
-  cut -f1,2 "$chunk" | "$RA_HELPER" "$voice" > /dev/null 2>&1 || true
-fi
-n=0; total=$(wc -l < "$chunk" | tr -d ' ')
-while IFS=$'\t' read -r txt aiff cf; do
-  if [ ! -s "$aiff" ]; then
-    say -v "$voice" -f "$txt" -o "$aiff" --file-format=AIFF < /dev/null
-  fi
-  if [ -n "$cf" ]; then
-    afconvert -f caff -d alac "$aiff" "$cf.tmp.caf" < /dev/null && mv "$cf.tmp.caf" "$cf"
-    rm -f "$aiff"
+voice="$1"; chunk="$2"; tag="$3"; dir="$4"     # dir empty: benchmark, keep the aiff
+total=$(wc -l < "$chunk" | tr -d ' ')
+n=0
+store() {  # <aiff> <cache file>
+  if [ -n "$2" ]; then
+    afconvert -f caff -d alac "$1" "$2.tmp.caf" < /dev/null && mv "$2.tmp.caf" "$2"
+    rm -f "$1"
   fi
   n=$((n + 1))
   if [ $((n % 250)) -eq 0 ] && [ -z "${RA_QUIET:-}" ]; then echo "    $tag: $n/$total"; fi
+}
+if [ -n "${RA_HELPER:-}" ]; then
+  # The helper prints "ok<TAB><aiff>" after each piece; the aiff is named
+  # <hash>.<n>.aiff, which gives its cache file.
+  while IFS=$'\t' read -r status aiff; do
+    [ "$status" = ok ] && [ -s "$aiff" ] || continue
+    h="$(basename "$aiff")"; h="${h%%.*}"
+    store "$aiff" "${dir:+$dir/$h.caf}"
+  done < <(cut -f1,2 "$chunk" | "$RA_HELPER" "$voice" 2> /dev/null)
+fi
+while IFS=$'\t' read -r txt aiff cf; do
+  if [ -n "$cf" ]; then [ -s "$cf" ] && continue; else [ -s "$aiff" ] && continue; fi
+  say -v "$voice" -f "$txt" -o "$aiff" --file-format=AIFF < /dev/null
+  store "$aiff" "$cf"
 done < "$chunk"
 HELPER_EOF
 chmod +x "$WORK/synth_chunk.sh"
@@ -356,10 +367,11 @@ speak_jobs() {
     { h = $2; sub(/^.*\//, "", h); sub(/\.caf$/, "", h)
       print $1 "\t" sd "/" h "." NR ".aiff\t" (keep == "cache" ? $2 : "") > (pre (NR % p)) }
   ' "$jobs"
-  local c i=0
+  local c i=0 dir=""
+  [ "$keep" = cache ] && { [ "$lang" = en ] && dir="$EN_DIR" || dir="$IT_DIR"; }
   for c in "$WORK/chunk.$lang."*; do
     i=$((i + 1))
-    RA_HELPER="$HELPER" "$WORK/synth_chunk.sh" "$voice" "$c" "$lang $i" &
+    RA_HELPER="$HELPER" "$WORK/synth_chunk.sh" "$voice" "$c" "$lang $i" "$dir" &
   done
   wait
 }
@@ -437,7 +449,17 @@ while IFS=$'\t' read -r t name; do
     done > "$tc"
   [ -s "$tc" ] || continue
   tn="$(printf '%s' "$name" | tr ' /' '--')"
-  ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$tc" $RA_FLOOR "$RA_WORK/aiff/$b.t$t.aiff"
+  # Some cached pieces end in an empty ALAC packet (no samples). Newer ffmpeg
+  # reports each one with these two lines while joining, then skips the
+  # packet; no audio is lost (checked: every tense file comes out the full
+  # length of its pieces). Drop just those two lines; show any other message.
+  ef="$RA_WORK/aiff/$b.t$t.err"
+  rc=0
+  ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$tc" $RA_FLOOR "$RA_WORK/aiff/$b.t$t.aiff" 2> "$ef" || rc=$?
+  grep -v -e 'invalid samples per frame: 0$' \
+          -e 'alac.*Error submitting packet to decoder: Invalid data found when processing input$' "$ef" >&2 || true
+  rm -f "$ef"
+  if [ "$rc" -ne 0 ]; then echo "  error: ffmpeg failed on $b tense $t ($name)" >&2; continue; fi
   afconvert -f m4af -d aac -s 2 -b "$RA_BITRATE" "$RA_WORK/aiff/$b.t$t.aiff" "$dest/$(printf '%02d' "$t")_$tn.m4a" < /dev/null
   rm -f "$RA_WORK/aiff/$b.t$t.aiff"
   nt=$((nt + 1))
