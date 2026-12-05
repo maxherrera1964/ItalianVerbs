@@ -80,13 +80,13 @@ if [ -z "$SCRIPT_FILE" ] || [ ! -f "$SCRIPT_FILE" ]; then
   exit 1
 fi
 
-if ! say -v '?' | grep -qF "$VOICE"; then
+if ! say -v "?" | grep -F "$VOICE" > /dev/null; then
   echo "error: voice '$VOICE' is not installed." >&2
   echo "Install more in System Settings > Accessibility > Spoken Content > Manage Voices." >&2
   exit 1
 fi
 
-if ! say -v '?' | grep -qF "$EN_VOICE"; then
+if ! say -v "?" | grep -F "$EN_VOICE" > /dev/null; then
   echo "error: English voice '$EN_VOICE' is not installed." >&2
   echo "Install more in System Settings > Accessibility > Spoken Content > Manage Voices." >&2
   exit 1
@@ -371,8 +371,10 @@ speak_jobs() {
 if [ "$BENCH" = 1 ]; then
   setup_helper
   cat "$WORK/jobs.it" > "$WORK/all.it"
-  (cd "$WORK/segs" && ls | grep '\.it\.txt$' | head -400) | awk -v d="$WORK/segs" '{ print d "/" $0 "\tx/x.caf" }' >> "$WORK/all.it"
-  awk -F'\t' '!seen[$1]++' "$WORK/all.it" | head -"${RA_BENCH_PIECES:-48}" > "$WORK/bench.jobs"
+  # (awk stops reading by itself here — "| head" would cut the pipe short,
+  # and with pipefail set that counts as a failure and stops the script)
+  ls "$WORK/segs" | awk -v d="$WORK/segs" '/\.it\.txt$/ && n++ < 400 { print d "/" $0 "\tx/x.caf" }' >> "$WORK/all.it"
+  awk -F'\t' -v max="${RA_BENCH_PIECES:-48}" '!seen[$1]++ && n++ < max' "$WORK/all.it" > "$WORK/bench.jobs"
   NB=$(wc -l < "$WORK/bench.jobs" | tr -d ' ')
   echo
   echo "Benchmark: speaking the same $NB Italian pieces with '$VOICE' each time."
