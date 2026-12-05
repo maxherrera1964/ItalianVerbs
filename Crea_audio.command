@@ -8,6 +8,12 @@
 ITALIAN_VOICE="Paola (Enhanced)"
 ENGLISH_VOICE="Ava (Premium)"
 
+# Speed settings (see the top of render-audio.sh). Leave RA_JOBS empty to
+# use this Mac's performance cores, or set the number --benchmark found
+# fastest. Set RA_NOHELPER=1 to skip the speech helper and use plain say.
+export RA_JOBS=""
+export RA_NOHELPER=0
+
 cd "$(dirname "$0")"
 
 SCRIPT=$(ls -t ./audio-script-*.txt 2>/dev/null | head -1)
