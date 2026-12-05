@@ -16,15 +16,15 @@
 #   ./render-audio.sh audio-script.txt "Luca (Enhanced)" "Alex"   # bare filename -> looked up in ~/Downloads
 #
 # Produces, next to this script (and so next to italianverbs.html too):
-#   <name>/completo.m4a     one track, all verbs
-#   <name>/per-verbo/essere/*.m4a  verbs whose compound tenses use essere
-#   <name>/per-verbo/avere/*.m4a   verbs whose compound tenses use avere
-#                                  (numbered in selection order; a verb whose
-#                                  auxiliary can't be told stays in per-verbo/)
 #   <name>/per-verbo-tempo/essere/07_accadere/01_Presente-indicativo.m4a
-#   <name>/per-verbo-tempo/avere/...  the same verbs again, split into one
-#                                  file per tense (one folder per verb,
-#                                  tenses numbered in export order)
+#   <name>/per-verbo-tempo/avere/...
+#                           one file per verb and tense: a folder per verb
+#                           (numbered in selection order) inside essere/ or
+#                           avere/ by its auxiliary, tenses numbered in export
+#                           order. A verb whose auxiliary can't be told goes
+#                           straight under per-verbo-tempo/. An older script
+#                           with no tense announcements gives one
+#                           01_Tutti-i-tempi.m4a per verb.
 #
 # Requires: say, afconvert (both ship with macOS), ffmpeg (brew install ffmpeg).
 
@@ -78,7 +78,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 rm -rf "$OUT"
-mkdir -p "$OUT/per-verbo" "$WORK/parts" "$WORK/segs" "$WORK/segaiff" "$WORK/aiff" "$WORK/maps"
+mkdir -p "$OUT/per-verbo-tempo" "$WORK/parts" "$WORK/segs" "$WORK/segaiff" "$WORK/aiff" "$WORK/maps"
 
 # Pass 1 — split on verb-announcement lines. Two formats are accepted:
 #   old: "[[slnc NNNN]] <infinitive>. [[slnc 1000]]"
@@ -100,7 +100,7 @@ awk -v dir="$WORK/parts" '
   }
   # "¶AUX¶ essere" / "¶AUX¶ avere" (written by the export) is never spoken:
   # it goes into a side file next to the verb'"'"'s part so the verb can be filed
-  # under per-verbo/essere or per-verbo/avere.
+  # under per-verbo-tempo/essere or per-verbo-tempo/avere.
   /^¶AUX¶ / { if (file) { af = file ".aux"; print $2 > af; close(af) } next }
   file && NF { print > file }
 ' "$SCRIPT_FILE"
@@ -113,7 +113,7 @@ echo "Rendering $COUNT verb(s) with '$VOICE' (English lines: '$EN_VOICE')…"
 # a bash -c string inside an xargs call gets the quoting wrong sooner or
 # later. This one splits a single verb's file into alternating Italian/
 # English segments, voices each separately, then stitches them back into
-# that verb's own per-verbo/*.m4a.
+# that verb's own per-tense files in per-verbo-tempo/.
 cat > "$WORK/render_one.sh" << 'HELPER'
 #!/bin/bash
 set -euo pipefail
@@ -149,10 +149,9 @@ if [ -z "$aux" ]; then
   ' "$f")"
 fi
 case "$aux" in
-  essere|avere) dest="$RA_OUT/per-verbo/$aux"; tdest="$RA_OUT/per-verbo-tempo/$aux/$b" ;;
-  *)            dest="$RA_OUT/per-verbo"; tdest="$RA_OUT/per-verbo-tempo/$b"; aux="?" ;;
+  essere|avere) tdest="$RA_OUT/per-verbo-tempo/$aux/$b" ;;
+  *)            tdest="$RA_OUT/per-verbo-tempo/$b"; aux="?" ;;
 esac
-mkdir -p "$dest"
 
 # Pass 2 — split this verb into alternating language segments. Every line
 # starting with "¶EN¶ " is a standalone English sentence; everything else
@@ -209,17 +208,14 @@ for seg in "$RA_WORK/segs/${b}__"*.txt; do
   say -v "$v" -f "$seg" -o "$RA_WORK/segaiff/$sb.aiff" --file-format=AIFF
 done
 
-# Stitch this verb's segments back into one file, in order (the zero-padded
-# segment index sorts correctly as plain text).
-concat="$RA_WORK/segaiff/${b}.concat.txt"
-: > "$concat"
-for a in "$RA_WORK/segaiff/${b}__"*.aiff; do
-  printf "file '%s'\n" "$a" >> "$concat"
-done
-ffmpeg -y -loglevel error -f concat -safe 0 -i "$concat" $RA_FLOOR "$RA_WORK/aiff/$b.aiff"
-afconvert -f m4af -d aac -s 2 -b "$RA_BITRATE" "$RA_WORK/aiff/$b.aiff" "$dest/$b.m4a"
+# Older scripts have no tense announcements: treat the whole verb as one
+# "tense" so it still gets a file.
+if [ ! -s "$tl" ]; then
+  printf '1\tTutti i tempi\n' > "$tl"
+  awk '{ print $1, 1 }' "$map" > "$map.tmp" && mv "$map.tmp" "$map"
+fi
 
-# One file per tense, from the same voiced segments (nothing is spoken twice):
+# One file per tense, stitched from this verb's voiced segments:
 # per-verbo-tempo/<aux>/<NN_verb>/<TT_Tense-name>.m4a
 nt=0
 if [ -s "$tl" ]; then
@@ -246,7 +242,7 @@ chmod +x "$WORK/render_one.sh"
 # Values go through the environment: `xargs -I` caps the built command at 255
 # chars, which long iCloud paths overrun.
 # Noise floor: a very faint pink hiss (~-70 dB, inaudible) mixed under the
-# whole track so it never contains pure digital silence. Bluetooth headphones,
+# every file so it never contains pure digital silence. Bluetooth headphones,
 # AirPods and car stereos go to sleep during long stretches of exact silence
 # and need ~0.5 s to wake — which swallowed the first word after each pause
 # ("Passato prossimo" heard as just "prossimo"). amix halves each input, so
@@ -256,26 +252,12 @@ export RA_FLOOR
 export RA_VOICE="$VOICE" RA_EN_VOICE="$EN_VOICE" RA_WORK="$WORK" RA_BITRATE="$BITRATE" RA_OUT="$OUT"
 find "$WORK/parts" -name '*.txt' -print0 | xargs -0 -P 6 -n 1 "$WORK/render_one.sh"
 
-# The whole-track completo.m4a: every segment aiff, across every verb, in
-# order — the "NN_verb__SSS.lang" naming sorts correctly as plain text since
-# both the verb index and the segment index are zero-padded.
-# Sort numerically on the item index (field 1) then by segment (field 4), so
-# 100_x comes after 99_y — a plain text sort would put 100_ before 10_.
-(cd "$WORK/segaiff" && ls | grep '\.aiff$' | sort -t_ -k1,1n -k4,4) | while IFS= read -r f; do printf "file '%s'\n" "$WORK/segaiff/$f"; done > "$WORK/concat.txt"
-ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK/concat.txt" $RA_FLOOR "$WORK/full.aiff"
-afconvert -f m4af -d aac -s 2 -b "$BITRATE" "$WORK/full.aiff" "$OUT/completo.m4a"
-
-DUR=$(afinfo "$OUT/completo.m4a" | awk -F': ' '/estimated duration/{printf "%d", $2}')
-printf '\nDone — %dh %02dm across %s verb(s)\n' $((DUR/3600)) $(((DUR%3600)/60)) "$COUNT"
-echo "  $OUT/completo.m4a"
-NE=$(ls "$OUT/per-verbo/essere" 2>/dev/null | grep -c '\.m4a$' || true)
-NA=$(ls "$OUT/per-verbo/avere"  2>/dev/null | grep -c '\.m4a$' || true)
-NU=$(ls "$OUT/per-verbo"        2>/dev/null | grep -c '\.m4a$' || true)
-echo "  $OUT/per-verbo/essere/  ($NE files)"
-echo "  $OUT/per-verbo/avere/   ($NA files)"
-[ "$NU" -gt 0 ] && echo "  $OUT/per-verbo/  ($NU files — auxiliary not shown in this script)"
-if [ -d "$OUT/per-verbo-tempo" ]; then
-  NT=$(find "$OUT/per-verbo-tempo" -name '*.m4a' | wc -l | tr -d ' ')
-  echo "  $OUT/per-verbo-tempo/  ($NT files, one per verb and tense)"
-fi
+printf '\nDone — %s verb(s)\n' "$COUNT"
+NE=$(find "$OUT/per-verbo-tempo/essere" -name '*.m4a' 2>/dev/null | wc -l | tr -d ' ')
+NA=$(find "$OUT/per-verbo-tempo/avere"  -name '*.m4a' 2>/dev/null | wc -l | tr -d ' ')
+NT=$(find "$OUT/per-verbo-tempo"        -name '*.m4a' | wc -l | tr -d ' ')
+echo "  $OUT/per-verbo-tempo/essere/  ($NE files)"
+echo "  $OUT/per-verbo-tempo/avere/   ($NA files)"
+NU=$((NT - NE - NA))
+[ "$NU" -gt 0 ] && echo "  $OUT/per-verbo-tempo/  ($NU files — auxiliary not shown in this script)"
 true
