@@ -21,6 +21,10 @@
 #   <name>/per-verbo/avere/*.m4a   verbs whose compound tenses use avere
 #                                  (numbered in selection order; a verb whose
 #                                  auxiliary can't be told stays in per-verbo/)
+#   <name>/per-verbo-tempo/essere/07_accadere/01_Presente-indicativo.m4a
+#   <name>/per-verbo-tempo/avere/...  the same verbs again, split into one
+#                                  file per tense (one folder per verb,
+#                                  tenses numbered in export order)
 #
 # Requires: say, afconvert (both ship with macOS), ffmpeg (brew install ffmpeg).
 
@@ -74,7 +78,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 rm -rf "$OUT"
-mkdir -p "$OUT/per-verbo" "$WORK/parts" "$WORK/segs" "$WORK/segaiff" "$WORK/aiff"
+mkdir -p "$OUT/per-verbo" "$WORK/parts" "$WORK/segs" "$WORK/segaiff" "$WORK/aiff" "$WORK/maps"
 
 # Pass 1 — split on verb-announcement lines. Two formats are accepted:
 #   old: "[[slnc NNNN]] <infinitive>. [[slnc 1000]]"
@@ -144,22 +148,42 @@ if [ -z "$aux" ]; then
     END { if (ne > na) print "essere"; else if (na > ne) print "avere" }
   ' "$f")"
 fi
-case "$aux" in essere|avere) dest="$RA_OUT/per-verbo/$aux" ;; *) dest="$RA_OUT/per-verbo"; aux="?" ;; esac
+case "$aux" in
+  essere|avere) dest="$RA_OUT/per-verbo/$aux"; tdest="$RA_OUT/per-verbo-tempo/$aux/$b" ;;
+  *)            dest="$RA_OUT/per-verbo"; tdest="$RA_OUT/per-verbo-tempo/$b"; aux="?" ;;
+esac
 mkdir -p "$dest"
 
 # Pass 2 — split this verb into alternating language segments. Every line
 # starting with "¶EN¶ " is a standalone English sentence; everything else
 # accumulates as Italian until the next one (or end of file).
-awk -v outdir="$RA_WORK/segs" -v base="$b" '
-  BEGIN { seg = 0; lang = "it"; buf = "" }
+# Each tense announcement ("[[rate -40]] Imperfetto. [[rate +40]] ...")
+# starts a new tense: its number and name go to maps/<verb>.tenses, and every
+# segment's tense number goes to maps/<verb>.segmap, so the tenses can be cut
+# out into their own files afterwards. (Older scripts have no tense
+# announcements: then no .tenses file is written and only the per-verb file
+# is made.)
+map="$RA_WORK/maps/$b.segmap"
+tl="$RA_WORK/maps/$b.tenses"
+awk -v outdir="$RA_WORK/segs" -v base="$b" -v map="$map" -v tl="$tl" '
+  BEGIN { seg = 0; lang = "it"; buf = ""; t = 0 }
   function flush() {
     if (buf != "") {
       fname = sprintf("%s/%s__%03d.%s.txt", outdir, base, seg, lang)
       print buf > fname
       close(fname)
+      printf "%03d %d\n", seg, t > map
       seg++
       buf = ""
     }
+  }
+  /\[\[rate -40\]\] .*\. \[\[rate \+40\]\]/ {
+    flush()
+    name = $0
+    sub(/^.*\[\[rate -40\]\] /, "", name)
+    sub(/\. \[\[rate \+40\]\].*$/, "", name)
+    t++
+    printf "%d\t%s\n", t, name > tl
   }
   /^¶EN¶ / {
     flush()
@@ -170,7 +194,7 @@ awk -v outdir="$RA_WORK/segs" -v base="$b" '
     next
   }
   { buf = buf $0 "\n" }
-  END { flush() }
+  END { flush(); close(map); if (t) close(tl) }
 ' "$f"
 
 # Voice each segment on its own — the voice is always a real -v argument,
@@ -194,7 +218,28 @@ for a in "$RA_WORK/segaiff/${b}__"*.aiff; do
 done
 ffmpeg -y -loglevel error -f concat -safe 0 -i "$concat" $RA_FLOOR "$RA_WORK/aiff/$b.aiff"
 afconvert -f m4af -d aac -s 2 -b "$RA_BITRATE" "$RA_WORK/aiff/$b.aiff" "$dest/$b.m4a"
-echo "  $b  ($aux)"
+
+# One file per tense, from the same voiced segments (nothing is spoken twice):
+# per-verbo-tempo/<aux>/<NN_verb>/<TT_Tense-name>.m4a
+nt=0
+if [ -s "$tl" ]; then
+  mkdir -p "$tdest"
+  while IFS=$'\t' read -r t name; do
+    tc="$RA_WORK/maps/$b.t$t.concat.txt"
+    : > "$tc"
+    for s in $(awk -v t="$t" '$2 == t { print $1 }' "$map"); do
+      for a in "$RA_WORK/segaiff/${b}__$s."*.aiff; do
+        [ -e "$a" ] && printf "file '%s'\n" "$a" >> "$tc"
+      done
+    done
+    [ -s "$tc" ] || continue
+    tn="$(printf '%s' "$name" | tr ' /' '--')"
+    ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$tc" $RA_FLOOR "$RA_WORK/aiff/$b.t$t.aiff"
+    afconvert -f m4af -d aac -s 2 -b "$RA_BITRATE" "$RA_WORK/aiff/$b.t$t.aiff" "$tdest/$(printf '%02d' "$t")_$tn.m4a" < /dev/null
+    nt=$((nt + 1))
+  done < "$tl"
+fi
+echo "  $b  ($aux, $nt tense file(s))"
 HELPER
 chmod +x "$WORK/render_one.sh"
 
@@ -229,4 +274,8 @@ NU=$(ls "$OUT/per-verbo"        2>/dev/null | grep -c '\.m4a$' || true)
 echo "  $OUT/per-verbo/essere/  ($NE files)"
 echo "  $OUT/per-verbo/avere/   ($NA files)"
 [ "$NU" -gt 0 ] && echo "  $OUT/per-verbo/  ($NU files — auxiliary not shown in this script)"
+if [ -d "$OUT/per-verbo-tempo" ]; then
+  NT=$(find "$OUT/per-verbo-tempo" -name '*.m4a' | wc -l | tr -d ' ')
+  echo "  $OUT/per-verbo-tempo/  ($NT files, one per verb and tense)"
+fi
 true
