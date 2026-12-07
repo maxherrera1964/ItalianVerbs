@@ -9574,6 +9574,121 @@ const CUR_FIX = {"accorgersi": {"pr": ["Solo allora {S} {V} del pericolo.", "Onl
 Object.keys(CUR_FIX).forEach(k=>{ CURATED[k] = Object.assign(CURATED[k] || {}, CUR_FIX[k]); });
 /* imperativo: [italian after the verb, english verb phrase, negative?] */
 const IMP_ROWS = {"accorgersi": ["dell'errore prima di pagare", "notice the mistake before paying", 0], "addormentarsi": ["sul divano", "fall asleep on the couch", 1], "alzarsi": ["presto domani", "get up early tomorrow", 0], "andare": ["al mercato prima che chiuda", "go to the market before it closes", 0], "andarsene": ["senza salutare", "leave without saying goodbye", 1], "approfittarsene": ["", "take advantage of it", 1], "aprire": ["la finestra", "open the window", 0], "arrabbiarsi": ["con il vicino", "get angry with the neighbor", 1], "arrivare": ["in orario domani", "arrive on time tomorrow", 0], "aspettare": ["qui un attimo", "wait here a moment", 0], "avere": ["pazienza", "be patient", 0], "bere": ["un bicchiere d'acqua", "drink a glass of water", 0], "cavarsela": ["senza di me", "manage without me", 0], "cercare": ["le chiavi in cucina", "look for the keys in the kitchen", 0], "chiamare": ["un taxi", "call a taxi", 0], "chiedere": ["il conto al cameriere", "ask the waiter for the bill", 0], "chiudere": ["la porta a chiave", "lock the door", 0], "cominciare": ["a mangiare senza di me", "start eating without me", 0], "comprare": ["il pane", "buy the bread", 0], "crederci": ["fino in fondo", "believe in it all the way", 0], "credere": ["a me", "believe me", 0], "cucinare": ["la pasta per tutti", "cook pasta for everyone", 0], "dare": ["una mano ai vicini", "give the neighbors a hand", 0], "dire": ["la verità", "tell the truth", 0], "divertirsi": ["al mare", "have fun at the beach", 0], "dormire": ["un po'", "get some sleep", 0], "essere": ["puntual{e}", "be on time", 0], "fare": ["una foto al Colosseo", "take a photo of the Colosseum", 0], "farla finita": ["con queste scuse", "be done with these excuses", 0], "farne a meno": ["per una settimana", "do without it for a week", 0], "fermarsi": ["a fare benzina", "stop for gas", 0], "filarsela": ["in silenzio", "sneak off quietly", 0], "finire": ["i compiti prima di cena", "finish the homework before dinner", 0], "finirla": ["con queste scuse", "stop it with these excuses", 0], "godersela": ["al mare", "enjoy it at the beach", 0], "innamorarsi": ["di Firenze", "fall in love with Florence", 0], "lamentarsi": ["del servizio", "complain about the service", 1], "lavarsi": ["le mani prima di mangiare", "wash your hands before eating", 0], "lavorare": ["troppo", "work too much", 1], "legarsela al dito": ["", "hold a grudge", 1], "leggere": ["questo libro", "read this book", 0], "mangiare": ["qualcosa prima di partire", "eat something before leaving", 0], "mettercela tutta": ["per vincere", "give it everything to win", 0], "metterci": ["tutto il tempo che serve", "take all the time you need", 0], "mettere": ["il cappotto", "put on a coat", 0], "pagare": ["il conto alla cassa", "pay the bill at the register", 0], "parlare": ["più piano", "speak more slowly", 0], "partire": ["presto per evitare il traffico", "leave early to avoid the traffic", 0], "pensarci": ["bene prima di decidere", "think it over carefully before deciding", 0], "pensare": ["alla salute", "think about your health", 0], "piangere": ["", "cry", 1], "piantarla": ["con questi scherzi", "cut it out with these jokes", 0], "prendere": ["l'ombrello", "take an umbrella", 0], "preoccuparsi": ["per il viaggio", "worry about the trip", 1], "provarci": ["ancora una volta", "give it one more try", 0], "rendersi conto": ["della situazione", "realize what the situation is", 0], "ricordarsi": ["di chiudere il gas", "remember to turn off the gas", 0], "rimanere": ["a cena stasera", "stay for dinner tonight", 0], "sbrigarsela": ["senza aiuto", "handle it without help", 0], "scrivere": ["una cartolina alla nonna", "write grandma a postcard", 0], "sedersi": ["a tavola", "sit down at the table", 0], "sentire": ["questa canzone", "listen to this song", 0], "sentirsi": ["a casa", "feel at home", 0], "smetterla": ["con queste battute", "stop it with these jokes", 0], "spassarsela": ["in vacanza", "have a great time on vacation", 0], "sposarsi": ["in Italia", "get married in Italy", 0], "squagliarsela": ["prima che arrivi il capo", "slip away before the boss arrives", 0], "stare": ["tranquill{o}", "stay calm", 0], "starsene": ["a casa stasera", "stay at home tonight", 0], "studiare": ["un po' ogni giorno", "study a bit every day", 0], "svegliarsi": ["alle sette", "wake up at seven", 0], "temere": ["il giudizio degli altri", "fear other people's judgment", 1], "tornare": ["presto", "come back soon", 0], "tornarsene": ["a casa a riposare", "head home to rest", 0], "trascurare": ["la salute", "neglect your health", 1], "trovare": ["un buon ristorante per stasera", "find a good restaurant for tonight", 0], "uscire": ["a prendere un po' d'aria", "go out for some fresh air", 0], "vedere": ["un po' chi c'è alla porta", "see who's at the door", 0], "venire": ["alla festa sabato", "come to the party on Saturday", 0], "vestirsi": ["in fretta", "get dressed quickly", 0], "insinuare": ["niente sul nuovo collega", "insinuate anything about the new coworker", 1], "restare": ["a casa stasera", "stay home tonight", 0], "continuare": ["a studiare l'italiano", "keep studying Italian", 0], "incontrare": ["i vecchi compagni di scuola", "meet up with your old school friends", 0]};
+/* ---- ci verbs added December 2026: hand-written sentences for every tense ---- */
+Object.assign(CURATED, {
+  esserci:{
+    p:["Quando Luca ha bisogno, {S} {V}.","When Luca needs help, {S} {V}."],
+    pp:["Ieri sera, alla festa di Luca, {S} non {V}.","Last night, at Luca's party, {S} {NV}."],
+    i:["Ogni volta che Luca aveva bisogno, {S} {V}.","Every time Luca needed help, {S} {V}.","past"],
+    f:["Tranquillo, domani alla riunione {S} {V}.","Don't worry, tomorrow at the meeting {S} {V}."],
+    c:["Con un giorno libero, {S} {V} volentieri.","With a day off, {S} {V} gladly."],
+    cp:["Senza lo sciopero dei treni, {S} {V}.","Without the train strike, {S} {V}."],
+    cg:["Luca spera che {S} {V} alla sua festa.","Luca hopes {S} {V} at his party."],
+    ci:["Se {S} {V} alla cena, Luca sarebbe contento.","If {S} {V} at the dinner, Luca would be happy."],
+    tp:["Il posto non era una novità: {S} {V} l'anno prima.","The place wasn't new: {S} {V} the year before."],
+    tr:["Dopo che {S} {V} una settimana, la casa sembrò vuota.","After {S} {V} for a week, the house seemed empty."],
+    fa:["{S} {V} anche ieri, immagino.","I imagine {S} {V} yesterday too.","past"],
+    cgp:["Credo che {S} {V} più di una volta.","I think {S} {V} more than once."],
+    cgt:["Se {S} {V}, la festa sarebbe stata più bella.","If {S} {V}, the party would have been better."],
+    pr:["Nel 1990 {S} {V} per la prima volta.","In 1990 {S} {V} for the first time."]},
+  riuscirci:{
+    p:["È difficile, ma {S} {V} sempre.","It's hard, but {S} always {V}."],
+    pp:["Dopo tre tentativi, finalmente {S} {V}!","After three tries, {S} finally {V}!"],
+    i:["Una volta {S} {V} senza problemi.","Back then {S} {V} without any trouble.","past"],
+    f:["Vedrai che {S} {V}.","You'll see, {S} {V}."],
+    c:["Con un po' più di tempo, {S} {V}.","With a bit more time, {S} {V}."],
+    cp:["Con un po' di aiuto, {S} {V}.","With a little help, {S} {V}."],
+    cg:["Speriamo che {S} {V} al primo tentativo.","Let's hope {S} {V} on the first try."],
+    ci:["Se {S} {V}, sarebbe fantastico.","If {S} {V}, it would be fantastic."],
+    tp:["Luca era sorpreso perché {S} {V} al primo tentativo.","Luca was surprised because {S} {V} on the first try."],
+    tr:["Dopo che {S} {V}, festeggiammo tutti insieme.","After {S} {V}, we all celebrated together."],
+    fa:["{S} {V} anche questa volta, scommetto.","I bet {S} {V} this time too.","past"],
+    cgp:["Non credo che {S} {V} senza aiuto.","I don't think {S} {V} without help.","past"],
+    cgt:["Se {S} {V}, avremmo vinto.","If {S} {V}, we would have won."],
+    pr:["Quella volta {S} {V} per un pelo.","That time {S} {V} by a hair."]},
+  "rimanerci male":{
+    p:["Quando Luca non chiama, {S} {V}.","When Luca doesn't call, {S} {V}."],
+    pp:["Quando Luca ha dimenticato il compleanno, {S} {V}.","When Luca forgot the birthday, {S} {V}."],
+    i:["Una volta {S} {V} per ogni critica.","Back then {S} {V} at every criticism.","past"],
+    f:["Se Luca non viene, {S} {V}.","If Luca doesn't come, {S} {V}."],
+    c:["Al posto di Luca, {S} {V}.","In Luca's place, {S} {V}."],
+    cp:["Con una risposta così, {S} {V}.","With an answer like that, {S} {V}."],
+    cg:["È normale che {S} {V}.","It's normal that {S} {V}."],
+    ci:["Se {S} {V}, Luca si scuserebbe.","If {S} {V}, Luca would apologize."],
+    tp:["Luca ha chiesto scusa perché {S} {V}.","Luca apologized because {S} {V}."],
+    tr:["Dopo che {S} {V}, Luca chiese scusa.","After {S} {V}, Luca apologized."],
+    fa:["Con quella risposta, {S} {V}, immagino.","With that answer, I imagine {S} {V}.","past"],
+    cgp:["Ho paura che {S} {V}.","I'm afraid {S} {V}.","past"],
+    cgt:["Se {S} {V}, Luca l'avrebbe capito.","If {S} {V}, Luca would have understood."],
+    pr:["Quella volta {S} {V} davvero.","That time {S} really {V}."]},
+  "darci dentro":{
+    p:["Prima degli esami {S} {V}.","Before exams {S} {V}."],
+    pp:["Ieri in palestra {S} {V}.","Yesterday at the gym {S} {V}."],
+    i:["Una volta {S} {V} con lo sport.","Back then {S} {V} with sports."],
+    f:["Da lunedì {S} {V} con l'italiano.","Starting Monday {S} {V} with Italian."],
+    c:["Con più tempo, {S} {V} con la chitarra.","With more time, {S} {V} with the guitar."],
+    cp:["Con un allenatore, {S} {V} fin dall'inizio.","With a coach, {S} {V} from the start."],
+    cg:["È ora che {S} {V} con lo studio.","It's time {S} {V} with studying."],
+    ci:["Se {S} {V}, finiremmo in un'ora.","If {S} {V}, we'd finish in an hour."],
+    tp:["Tutto era pronto perché {S} {V} per giorni.","Everything was ready because {S} {V} for days."],
+    tr:["Dopo che {S} {V} per mesi, il progetto fu finito.","After {S} {V} for months, the project was finished."],
+    fa:["{S} {V} con lo studio, scommetto.","I bet {S} {V} with studying.","past"],
+    cgp:["Pare che {S} {V} con gli allenamenti.","Apparently {S} {V} with training."],
+    cgt:["Se {S} {V} prima, avremmo finito in tempo.","If {S} {V} sooner, we would have finished on time."],
+    pr:["Quell'estate {S} {V} con il tennis.","That summer {S} {V} with tennis."]},
+  "andarci piano":{
+    p:["Di solito {S} {V} con il vino.","{S} usually {V} on the wine."],
+    pp:["Alla festa {S} {V} con i dolci.","At the party {S} {V} on the sweets."],
+    i:["Una volta {S} {V} con il caffè.","Back then {S} {V} on coffee."],
+    f:["Domani {S} {V} con l'allenamento.","Tomorrow {S} {V} on the workout."],
+    c:["Al posto di Luca, {S} {V} con le spese.","In Luca's place, {S} {V} on spending."],
+    cp:["Col senno di poi, {S} {V} con il vino.","In hindsight, {S} {V} on the wine."],
+    cg:["È meglio che {S} {V} con il sale.","It's better if {S} {V} on salt."],
+    ci:["Se {S} {V} con il vino, staremmo meglio domani.","If {S} {V} on the wine, we'd feel better tomorrow."],
+    tp:["Nessuno stava male perché {S} {V} con il vino.","Nobody felt sick because {S} {V} on the wine."],
+    tr:["Dopo che {S} {V} per qualche giorno, il dolore passò.","After {S} {V} for a few days, the pain went away."],
+    fa:["{S} {V} con il vino, spero.","I hope {S} {V} on the wine.","past"],
+    cgp:["Credo che {S} {V} con il vino.","I think {S} {V} on the wine."],
+    cgt:["Se {S} {V}, non ci saremmo fatti male.","If {S} {V}, we wouldn't have gotten hurt."],
+    pr:["Quella sera {S} {V} con il vino.","That evening {S} {V} on the wine."]},
+  "farci caso":{
+    p:["Al rumore del traffico {S} non {V}.","{S} {NV} the traffic noise."],
+    pp:["{S} non {V}, scusa.","{S} {NV}, sorry."],
+    i:["Una volta {S} non {V} a queste cose.","Back then {S} {NV} these things.","past"],
+    f:["Vedrai, dopo una settimana {S} non {V}.","You'll see, after a week {S} {NV}."],
+    c:["Al posto di Luca, {S} non {V}.","In Luca's place, {S} {NV}.",null,{b:"mind",t3:"minds",p:"minded",pp:"minded",g:"minding"}],
+    cp:["Senza il commento di Luca, {S} non {V}.","Without Luca's comment, {S} {NV}."],
+    cg:["È strano che {S} non {V}.","It's strange that {S} {NV}."],
+    ci:["Se {S} {V}, l'errore sarebbe evidente.","If {S} {V}, the mistake would be obvious."],
+    tp:["Era la terza volta che succedeva, ma prima {S} non {V}.","It was the third time it happened, but before {S} {NV}."],
+    tr:["Dopo che {S} {V}, cambiammo strada.","After {S} {V}, we changed route."],
+    fa:["{S} non {V}, immagino.","I imagine {S} {NV}.","past"],
+    cgp:["Temo che {S} non {V}.","I'm afraid {S} {NV}.","past"],
+    cgt:["Se {S} {V} prima, avremmo evitato il problema.","If {S} {V} sooner, we would have avoided the problem."],
+    pr:["Sul momento {S} non {V}.","At the time {S} {NV}."]},
+  "passarci sopra":{
+    p:["Per le piccole cose, {S} {V}.","For little things, {S} {V}."],
+    pp:["Luca ha chiesto scusa e {S} {V}.","Luca apologized and {S} {V}."],
+    i:["Una volta {S} {V} facilmente.","Back then {S} {V} easily."],
+    f:["Per questa volta {S} {V}.","Just this once {S} {V}."],
+    c:["Al posto di Luca, {S} {V}.","In Luca's place, {S} {V}."],
+    cp:["Con delle scuse sincere, {S} {V}.","With a sincere apology, {S} {V}."],
+    cg:["Luca spera che {S} {V}.","Luca hopes {S} {V}."],
+    ci:["Se {S} {V}, sarebbe tutto più semplice.","If {S} {V}, everything would be simpler."],
+    tp:["Quando Luca ha richiamato, {S} {VG}.","When Luca called back, {S} {VA}."],
+    tr:["Dopo che {S} {V}, tornammo amici.","After {S} {V}, we became friends again."],
+    fa:["{S} {V}, immagino.","I imagine {S} {V}.","past"],
+    cgp:["Sembra che {S} {V}.","It seems that {S} {V}."],
+    cgt:["Se {S} {V}, non avremmo litigato.","If {S} {V}, we wouldn't have argued."],
+    pr:["Alla fine {S} {V}.","In the end {S} {V}."]}
+});
+Object.assign(IMP_ROWS, {
+  "darci dentro": ["con lo studio", "go all out with studying", 0],
+  "andarci piano": ["con il vino", "go easy on the wine", 0],
+  "farci caso": ["", "pay attention to it", 1],
+  "passarci sopra": ["", "let it go", 0]
+});
+Object.assign(CUR_PROG, {"darci dentro":["con la palestra","at the gym"], "andarci piano":["con i dolci","on the sweets"]});
 /* no natural command form / no stare + gerundio for these: those cards are left out */
 ["amare","apparire","appartenere","capire","comprendere","conoscere","convenire","corrispondere","crescere","desiderare","distinguere","dubitare","esistere","farcela","funzionare","giungere","intendere","meritare","morire","nascere","odiare","peggiorare","percepire","possedere","preferire","ricevere","riconoscere","risultare","ritenere","riuscire","sapere","scadere","soffrire","starci","subire","trovarsi","valere","vivere","volere","contarci","arrestare","assolvere"].forEach(x=>{ if(!NO_IMP.includes(x)) NO_IMP.push(x); });
 Object.keys(EVERYDAY).forEach(k=>{ const o = EVERYDAY[k][2]; if(o && o.noImp && !IMP_ROWS[k] && !NO_IMP.includes(k)) NO_IMP.push(k); });
@@ -11819,6 +11934,21 @@ const PRONOMINALS = [
      enPres:["","","takes","","","take"], enPastArr:["","","took","","","took"],
      en:"to take (time, effort) — only 3rd person: ci vuole un'ora, ci vogliono due ore",example:"Ci vuole pazienza."}],
   ["rimetterci","rimettere","ci","lose",["dei soldi","some money"],{noImp:true,example:"Ci ho rimesso 100 euro."}],
+  /* --- more everyday ci verbs, added December 2026 --- */
+  ["esserci","essere","ci","be there",["per te","for you"],{noImp:true,noProg:true,
+     en:"to be there / to be in (ci sono! = I'm in!) — c'è / ci sono = there is / there are",example:"Domani ci sei? Sì, ci sono."}],
+  ["riuscirci","riuscire","ci",["pull it off","pulls it off","pulled it off","pulled it off","pulling it off"],["al primo tentativo","on the first try"],{noImp:true,noProg:true,
+     en:"to manage (to do it) / to pull it off",example:"Ci sono riuscito!"}],
+  ["rimanerci male","rimanere","ci",["feel hurt","feels hurt","felt hurt","felt hurt","feeling hurt"],["per quella battuta","over that joke"],{tail:"male",noImp:true,noProg:true,
+     en:"to be hurt / to be disappointed (also restarci male)",example:"Ci sono rimasto male."}],
+  ["darci dentro","dare","ci",["go all out","goes all out","went all out","gone all out","going all out"],["con lo studio","with studying"],{tail:"dentro",
+     en:"to go all out / to give it your all",example:"Dacci dentro!"}],
+  ["andarci piano","andare","ci",["go easy","goes easy","went easy","gone easy","going easy"],["con il vino","on the wine"],{tail:"piano",
+     en:"to go easy / to take it easy (andarci piano con qualcosa)",example:"Vacci piano con il vino!"}],
+  ["farci caso","fare","ci",["notice","notices","noticed","noticed","noticing"],["di solito","usually"],{tail:"caso",noProg:true,
+     en:"to notice / to pay attention to it (non farci caso = don't mind it)",example:"Non ci ho fatto caso."}],
+  ["passarci sopra","passare","ci",["let it go","lets it go","let it go","let it go","letting it go"],["questa volta","this time"],{tail:"sopra",aux:"essere",noProg:true,
+     en:"to let it go / to overlook it",example:"Dai, passaci sopra."}],
 
   ["poterne più","potere","ne","be fed up",["di aspettare","with waiting"],{head:"non",tail:"più",noImp:true,noProg:true,
      en:"to not be able to take any more (non poterne più = to be fed up)",example:"Non ne posso più!"}],
@@ -12598,7 +12728,7 @@ function regInSelection(v){
    are mutually exclusive — tapping the active one switches it off. */
 /* essere verbs grouped by meaning — the same groups as verbi-essere-riflessivi-anteprima.html.
    With Essere on: no group picked = every essere verb; one or more picked = only the verbs in those groups. */
-const ESS_GROUPS = [{"id": "mov", "t": "Movimento", "c": "#60a5fa", "subs": [{"id": "mov0", "t": "Andare e venire", "e": "go and come", "v": ["andare", "venire", "provenire", "pervenire"]}, {"id": "mov1", "t": "Arrivare e partire", "e": "arrive and leave", "v": ["arrivare", "giungere", "sopraggiungere", "partire", "ripartire", "atterrare", "sbarcare"]}, {"id": "mov2", "t": "Entrare e uscire", "e": "in and out", "v": ["entrare", "rientrare", "uscire", "emergere", "riemergere"]}, {"id": "mov3", "t": "Salire e scendere", "e": "up and down", "v": ["salire", "risalire", "scendere", "ascendere", "discendere", "cadere", "precipitare", "affondare"]}, {"id": "mov4", "t": "Tornare", "e": "coming back", "v": ["tornare", "ritornare", "rincasare"]}, {"id": "mov5", "t": "Scappare", "e": "getting away", "v": ["scappare", "fuggire", "sfuggire", "evadere"]}, {"id": "mov6", "t": "Il sole", "e": "rising and setting", "v": ["sorgere", "tramontare"]}, {"id": "mov7", "t": "Senza volerlo", "e": "involuntary movement", "v": ["scivolare", "inciampare", "scorrere"]}]}, {"id": "cam", "t": "Cambiamento di stato", "c": "#34d399", "subs": [{"id": "cam0", "t": "Diventare", "e": "becoming", "v": ["diventare", "divenire"]}, {"id": "cam1", "t": "Vita e morte", "e": "life and death", "v": ["nascere", "rinascere", "morire", "svenire", "annegare", "affogare"]}, {"id": "cam2", "t": "Il corpo e l'età", "e": "growing, weight, age", "v": ["crescere", "decrescere", "ingrassare", "dimagrire", "invecchiare", "ringiovanire"]}, {"id": "cam3", "t": "Salute e mente", "e": "health and mind", "v": ["guarire", "peggiorare", "impazzire"]}, {"id": "cam4", "t": "Il viso", "e": "changing color", "v": ["arrossire", "impallidire"]}, {"id": "cam5", "t": "Scoppiare", "e": "bursting", "v": ["esplodere", "scoppiare"]}, {"id": "cam6", "t": "La natura", "e": "blooming and rotting", "v": ["fiorire", "marcire"]}, {"id": "cam7", "t": "Apparire e sparire", "e": "appearing and disappearing", "v": ["apparire", "comparire", "sparire", "scomparire"]}, {"id": "cam8", "t": "Scadere", "e": "running out", "v": ["scadere", "decadere"]}]}, {"id": "alt", "t": "Altri verbi", "c": "#a78bfa", "subs": [{"id": "alt0", "t": "Essere e restare", "e": "being and staying", "v": ["essere", "stare", "restare", "rimanere", "esistere", "sussistere", "sopravvivere"]}, {"id": "alt1", "t": "Succedere", "e": "things that happen", "v": ["succedere", "capitare", "accadere", "avvenire", "sopravvenire"]}, {"id": "alt2", "t": "Sembrare", "e": "seeming", "v": ["sembrare", "parere", "risultare"]}, {"id": "alt3", "t": "Piacere & co.", "e": "flipped verbs: mi piace, mi manca", "v": ["piacere", "dispiacere", "mancare", "bastare", "occorrere", "rincrescere", "convenire"]}, {"id": "alt4", "t": "Costo, valore, durata", "e": "cost, worth, duration", "v": ["costare", "valere", "equivalere", "durare"]}, {"id": "alt5", "t": "Dipendere e appartenere", "e": "relations", "v": ["dipendere", "appartenere", "consistere"]}, {"id": "alt6", "t": "Il tempo", "e": "weather (impersonal)", "v": ["piovere", "nevicare"]}, {"id": "alt7", "t": "Riuscire e altri", "e": "managing, stepping in", "v": ["riuscire", "intervenire", "ricorrere"]}]}, {"id": "rif", "t": "Riflessivi e pronominali", "c": "#f472b6", "subs": [{"id": "rif0", "t": "La giornata", "e": "daily routine", "v": ["svegliarsi", "alzarsi", "lavarsi", "vestirsi", "allenarsi", "sedersi", "sdraiarsi", "riposarsi", "rilassarsi", "addormentarsi"]}, {"id": "rif1", "t": "Muoversi", "e": "moving around", "v": ["spostarsi", "avvicinarsi", "fermarsi", "affrettarsi", "sbrigarsi", "trasferirsi", "andarsene", "tornarsene"]}, {"id": "rif2", "t": "Le emozioni", "e": "feelings", "v": ["arrabbiarsi", "incazzarsi", "annoiarsi", "divertirsi", "emozionarsi", "agitarsi", "preoccuparsi", "stressarsi", "calmarsi", "tranquillizzarsi", "innamorarsi", "vergognarsi", "lamentarsi", "pentirsi"]}, {"id": "rif3", "t": "I cambiamenti", "e": "getting used to, getting sick, getting married", "v": ["abituarsi", "adattarsi", "ammalarsi", "sposarsi"]}, {"id": "rif4", "t": "La mente e gli altri", "e": "thinking, noticing, dealing with people", "v": ["ricordarsi", "accorgersi", "rendersi conto", "sbagliarsi", "fidarsi", "chiamarsi", "sentirsi", "trovarsi", "comportarsi", "occuparsi", "dedicarsi", "impegnarsi", "attenersi"]}, {"id": "rif5", "t": "Con ci", "e": "no si: essere because the base verb takes it (arrivare, cascare…) — volerci is the odd one: ci è voluto", "v": ["arrivarci", "cascarci", "entrarci", "starci", "volerci"]}, {"id": "rif6", "t": "Con se ne", "e": "idioms with se ne", "v": ["approfittarsene", "farsene una ragione", "fregarsene", "infischiarsene", "intendersene", "starsene", "uscirsene"]}, {"id": "rif7", "t": "Con se la", "e": "idioms with se la — the participle agrees with la", "v": ["bersela", "cavarsela", "cercarsela", "filarsela", "godersela", "legarsela al dito", "passarsela bene", "prendersela", "sbrigarsela", "sentirsela", "spassarsela", "squagliarsela", "tirarsela", "vedersela brutta"]}]}];
+const ESS_GROUPS = [{"id": "mov", "t": "Movimento", "c": "#60a5fa", "subs": [{"id": "mov0", "t": "Andare e venire", "e": "go and come", "v": ["andare", "venire", "provenire", "pervenire"]}, {"id": "mov1", "t": "Arrivare e partire", "e": "arrive and leave", "v": ["arrivare", "giungere", "sopraggiungere", "partire", "ripartire", "atterrare", "sbarcare"]}, {"id": "mov2", "t": "Entrare e uscire", "e": "in and out", "v": ["entrare", "rientrare", "uscire", "emergere", "riemergere"]}, {"id": "mov3", "t": "Salire e scendere", "e": "up and down", "v": ["salire", "risalire", "scendere", "ascendere", "discendere", "cadere", "precipitare", "affondare"]}, {"id": "mov4", "t": "Tornare", "e": "coming back", "v": ["tornare", "ritornare", "rincasare"]}, {"id": "mov5", "t": "Scappare", "e": "getting away", "v": ["scappare", "fuggire", "sfuggire", "evadere"]}, {"id": "mov6", "t": "Il sole", "e": "rising and setting", "v": ["sorgere", "tramontare"]}, {"id": "mov7", "t": "Senza volerlo", "e": "involuntary movement", "v": ["scivolare", "inciampare", "scorrere"]}]}, {"id": "cam", "t": "Cambiamento di stato", "c": "#34d399", "subs": [{"id": "cam0", "t": "Diventare", "e": "becoming", "v": ["diventare", "divenire"]}, {"id": "cam1", "t": "Vita e morte", "e": "life and death", "v": ["nascere", "rinascere", "morire", "svenire", "annegare", "affogare"]}, {"id": "cam2", "t": "Il corpo e l'età", "e": "growing, weight, age", "v": ["crescere", "decrescere", "ingrassare", "dimagrire", "invecchiare", "ringiovanire"]}, {"id": "cam3", "t": "Salute e mente", "e": "health and mind", "v": ["guarire", "peggiorare", "impazzire"]}, {"id": "cam4", "t": "Il viso", "e": "changing color", "v": ["arrossire", "impallidire"]}, {"id": "cam5", "t": "Scoppiare", "e": "bursting", "v": ["esplodere", "scoppiare"]}, {"id": "cam6", "t": "La natura", "e": "blooming and rotting", "v": ["fiorire", "marcire"]}, {"id": "cam7", "t": "Apparire e sparire", "e": "appearing and disappearing", "v": ["apparire", "comparire", "sparire", "scomparire"]}, {"id": "cam8", "t": "Scadere", "e": "running out", "v": ["scadere", "decadere"]}]}, {"id": "alt", "t": "Altri verbi", "c": "#a78bfa", "subs": [{"id": "alt0", "t": "Essere e restare", "e": "being and staying", "v": ["essere", "stare", "restare", "rimanere", "esistere", "sussistere", "sopravvivere"]}, {"id": "alt1", "t": "Succedere", "e": "things that happen", "v": ["succedere", "capitare", "accadere", "avvenire", "sopravvenire"]}, {"id": "alt2", "t": "Sembrare", "e": "seeming", "v": ["sembrare", "parere", "risultare"]}, {"id": "alt3", "t": "Piacere & co.", "e": "flipped verbs: mi piace, mi manca", "v": ["piacere", "dispiacere", "mancare", "bastare", "occorrere", "rincrescere", "convenire"]}, {"id": "alt4", "t": "Costo, valore, durata", "e": "cost, worth, duration", "v": ["costare", "valere", "equivalere", "durare"]}, {"id": "alt5", "t": "Dipendere e appartenere", "e": "relations", "v": ["dipendere", "appartenere", "consistere"]}, {"id": "alt6", "t": "Il tempo", "e": "weather (impersonal)", "v": ["piovere", "nevicare"]}, {"id": "alt7", "t": "Riuscire e altri", "e": "managing, stepping in", "v": ["riuscire", "intervenire", "ricorrere"]}]}, {"id": "rif", "t": "Riflessivi e pronominali", "c": "#f472b6", "subs": [{"id": "rif0", "t": "La giornata", "e": "daily routine", "v": ["svegliarsi", "alzarsi", "lavarsi", "vestirsi", "allenarsi", "sedersi", "sdraiarsi", "riposarsi", "rilassarsi", "addormentarsi"]}, {"id": "rif1", "t": "Muoversi", "e": "moving around", "v": ["spostarsi", "avvicinarsi", "fermarsi", "affrettarsi", "sbrigarsi", "trasferirsi", "andarsene", "tornarsene"]}, {"id": "rif2", "t": "Le emozioni", "e": "feelings", "v": ["arrabbiarsi", "incazzarsi", "annoiarsi", "divertirsi", "emozionarsi", "agitarsi", "preoccuparsi", "stressarsi", "calmarsi", "tranquillizzarsi", "innamorarsi", "vergognarsi", "lamentarsi", "pentirsi"]}, {"id": "rif3", "t": "I cambiamenti", "e": "getting used to, getting sick, getting married", "v": ["abituarsi", "adattarsi", "ammalarsi", "sposarsi"]}, {"id": "rif4", "t": "La mente e gli altri", "e": "thinking, noticing, dealing with people", "v": ["ricordarsi", "accorgersi", "rendersi conto", "sbagliarsi", "fidarsi", "chiamarsi", "sentirsi", "trovarsi", "comportarsi", "occuparsi", "dedicarsi", "impegnarsi", "attenersi"]}, {"id": "rif5", "t": "Con ci", "e": "no si: essere because the base verb takes it (arrivare, cascare…) — volerci is the odd one: ci è voluto", "v": ["andarci piano", "arrivarci", "cascarci", "entrarci", "esserci", "passarci sopra", "rimanerci male", "riuscirci", "starci", "volerci"]}, {"id": "rif6", "t": "Con se ne", "e": "idioms with se ne", "v": ["approfittarsene", "farsene una ragione", "fregarsene", "infischiarsene", "intendersene", "starsene", "uscirsene"]}, {"id": "rif7", "t": "Con se la", "e": "idioms with se la — the participle agrees with la", "v": ["bersela", "cavarsela", "cercarsela", "filarsela", "godersela", "legarsela al dito", "passarsela bene", "prendersela", "sbrigarsela", "sentirsela", "spassarsela", "squagliarsela", "tirarsela", "vedersela brutta"]}]}];
 const ESS_SUB = {}; ESS_GROUPS.forEach(g=>g.subs.forEach(s=>{ ESS_SUB[s.id] = Object.assign({g:g.id, c:g.c}, s); }));
 function essGroupsShown(f){
   if(f.aux==="essere") return ESS_GROUPS;
