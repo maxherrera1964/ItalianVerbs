@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discorso indiretto: i tempi</title>
+<meta name="claude:search" content="Mappa visiva di come cambiano i tempi verbali italiani nel passaggio dal discorso diretto al discorso indiretto quando il verbo introduttivo è al passato. Una linea del tempo con frecce mostra per esempio presente che diventa imperfetto e futuro che diventa condizionale passato, seguita da tabelle su congiuntivo, imperativo, parole di tempo e luogo e domande indirette. Scheda di grammatica italiana, cheat sheet sulla concordanza dei tempi.">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --txt:#151a21; --dim:#5b6675; --line:#d7dce3;
+  --ind:#2563eb; --ind-bg:rgba(37,99,235,.07); --ind-box:rgba(37,99,235,.13);
+  --cong:#059669; --cong-bg:rgba(5,150,105,.07); --cong-box:rgba(5,150,105,.13);
+  --cond:#7c3aed; --cond-bg:rgba(124,58,237,.07); --cond-box:rgba(124,58,237,.13);
+  --accent:#c2410c;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --bg:#12161c; --panel:#1a2029; --txt:#eef2f6; --dim:#97a3b2; --line:#2e3744;
+  --ind:#60a5fa; --ind-bg:rgba(96,165,250,.08); --ind-box:rgba(96,165,250,.16);
+  --cong:#34d399; --cong-bg:rgba(52,211,153,.08); --cong-box:rgba(52,211,153,.16);
+  --cond:#a78bfa; --cond-bg:rgba(167,139,250,.08); --cond-box:rgba(167,139,250,.16);
+  --accent:#fb923c; color-scheme:dark;
+}}
+:root[data-theme=dark]{
+  --bg:#12161c; --panel:#1a2029; --txt:#eef2f6; --dim:#97a3b2; --line:#2e3744;
+  --ind:#60a5fa; --ind-bg:rgba(96,165,250,.08); --ind-box:rgba(96,165,250,.16);
+  --cong:#34d399; --cong-bg:rgba(52,211,153,.08); --cong-box:rgba(52,211,153,.16);
+  --cond:#a78bfa; --cond-bg:rgba(167,139,250,.08); --cond-box:rgba(167,139,250,.16);
+  --accent:#fb923c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;
+  padding:24px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+main{max-width:860px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--dim);margin:0 0 20px}
+h2{font-size:18px;margin:32px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.scroll{overflow-x:auto}
+svg text{font-family:inherit}
+.t{fill:var(--txt);font-size:13px;font-weight:600}
+.f{fill:var(--txt);font-size:13px;font-style:italic}
+.s{fill:var(--dim);font-size:11.5px}
+.ax{fill:var(--dim);font-size:12px;font-weight:600}
+.now{fill:var(--accent)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+td .d{color:var(--ind);font-weight:700;font-style:italic}
+td .i{color:var(--cong);font-weight:700;font-style:italic}
+td .c{color:var(--cond);font-weight:700;font-style:italic}
+td .tense{color:var(--dim);font-size:13px}
+.same{color:var(--dim);font-size:12px;font-weight:600}
+.chg{color:var(--accent);font-size:12px;font-weight:600}
+.ex{margin:14px 0 0;padding-left:18px;color:var(--txt)}
+.ex li{margin:4px 0}
+.ex b{color:var(--cong)}
+.note{color:var(--dim);font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Discorso indiretto: come si spostano i tempi</h1>
+<p class="sub">Verbo introduttivo al passato (<i>ha detto che… / disse che…</i>) · ogni tempo fa un passo indietro · esempio: <i>Luca: «mangio» → Luca ha detto che mangiava</i></p>
+
+<div class="card scroll">
+<svg viewBox="0 0 800 400" width="100%" style="min-width:640px" role="img" aria-label="Timeline showing how Italian indicative tenses shift from direct to indirect speech">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dim)"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+</defs>
+<line x1="12" y1="34" x2="778" y2="34" style="stroke:var(--dim)" stroke-width="1.5" marker-end="url(#ar)"/>
+<g text-anchor="middle">
+<text class="ax" x="62" y="22">prima del passato</text>
+<text class="ax" x="282" y="22">passato</text>
+<text class="ax now" x="502" y="22">ORA</text>
+<text class="ax" x="667" y="22">futuro</text>
+</g>
+
+<!-- DIRETTO -->
+<rect x="6" y="48" width="788" height="108" rx="12" style="fill:var(--ind-bg);stroke:var(--ind)" stroke-opacity=".5"/>
+<text x="20" y="67" font-size="12" font-weight="700" letter-spacing="1" style="fill:var(--ind)">DISCORSO DIRETTO · Luca: «…»</text>
+<g style="stroke:var(--ind);fill:var(--ind-box)" stroke-width="1.3">
+<rect x="12" y="78" width="100" height="62" rx="8"/><rect x="122" y="78" width="100" height="62" rx="8"/>
+<rect x="232" y="78" width="100" height="62" rx="8"/><rect x="342" y="78" width="100" height="62" rx="8"/>
+<rect x="452" y="78" width="100" height="62" rx="8"/><rect x="562" y="78" width="100" height="62" rx="8"/>
+<rect x="672" y="78" width="100" height="62" rx="8"/>
+</g>
+<g text-anchor="middle">
+<text class="t" x="62" y="101">Trapassato</text><text class="f" x="62" y="121">avevo mangiato</text>
+<text class="t" x="172" y="101">Pass. remoto</text><text class="f" x="172" y="121">mangiai</text>
+<text class="t" x="282" y="101">Pass. prossimo</text><text class="f" x="282" y="121">ho mangiato</text>
+<text class="t" x="392" y="101">Imperfetto</text><text class="f" x="392" y="121">mangiavo</text>
+<text class="t" x="502" y="101">Presente</text><text class="f" x="502" y="121">mangio</text>
+<text class="t" x="612" y="101">Fut. anteriore</text><text class="f" x="612" y="121">avrò mangiato</text>
+<text class="t" x="722" y="101">Futuro</text><text class="f" x="722" y="121">mangerò</text>
+</g>
+
+<!-- FRECCE -->
+<g fill="none" stroke-width="1.6">
+<path d="M62,142 C62,215 172,215 172,288" style="stroke:var(--dim)" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+<path d="M172,142 L172,288" style="stroke:var(--accent)" marker-end="url(#ac)"/>
+<path d="M282,142 C282,215 172,215 172,288" style="stroke:var(--accent)" marker-end="url(#ac)"/>
+<path d="M392,142 L392,288" style="stroke:var(--dim)" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+<path d="M502,142 C502,215 392,215 392,288" style="stroke:var(--accent)" marker-end="url(#ac)"/>
+<path d="M612,142 C612,215 667,215 667,288" style="stroke:var(--accent)" marker-end="url(#ac)"/>
+<path d="M722,142 C722,215 667,215 667,288" style="stroke:var(--accent)" marker-end="url(#ac)"/>
+</g>
+<g text-anchor="middle">
+<text class="s" x="92" y="222">resta</text>
+<text class="s" x="372" y="222" text-anchor="end">resta</text>
+<text x="745" y="222" font-size="11.5" font-weight="600" style="fill:var(--accent)" text-anchor="end">un passo indietro</text>
+</g>
+
+<!-- INDIRETTO -->
+<rect x="6" y="250" width="788" height="140" rx="12" style="fill:var(--cong-bg);stroke:var(--cong)" stroke-opacity=".5"/>
+<text x="20" y="269" font-size="12" font-weight="700" letter-spacing="1" style="fill:var(--cong)">DISCORSO INDIRETTO · Luca ha detto che…</text>
+<g stroke-width="1.3">
+<rect x="92" y="292" width="160" height="62" rx="8" style="stroke:var(--cong);fill:var(--cong-box)"/>
+<rect x="312" y="292" width="160" height="62" rx="8" style="stroke:var(--cong);fill:var(--cong-box)"/>
+<rect x="567" y="292" width="200" height="74" rx="8" style="stroke:var(--cond);fill:var(--cond-box)"/>
+</g>
+<g text-anchor="middle">
+<text class="t" x="172" y="316">Trapassato pross.</text><text class="f" x="172" y="336">aveva mangiato</text>
+<text class="t" x="392" y="316">Imperfetto</text><text class="f" x="392" y="336">mangiava</text>
+<text class="t" x="667" y="316" style="fill:var(--cond)">Condizionale passato</text><text class="f" x="667" y="336">avrebbe mangiato</text>
+<text class="s" x="667" y="355">= futuro nel passato</text>
+</g>
+<text class="s" x="20" y="380">Le frecce continue cambiano tempo; quelle tratteggiate restano uguali.</text>
+</svg>
+</div>
+
+<h2>Prima di tutto: guarda il verbo che introduce</h2>
+<div class="card scroll">
+<table>
+<tr><th>Verbo introduttivo</th><th>Cosa succede ai tempi</th><th>Esempio</th></tr>
+<tr>
+<td><b>Presente o futuro</b><br><span class="tense">dice che… / dirà che…</span></td>
+<td><span class="same">nessun cambiamento</span></td>
+<td>«Mangio.» → Dice che <span class="i">mangia</span>.</td>
+</tr>
+<tr>
+<td><b>Passato</b><br><span class="tense">ha detto / disse / diceva che…</span></td>
+<td><span class="chg">un passo indietro (mappa sopra)</span></td>
+<td>«Mangio.» → Ha detto che <span class="i">mangiava</span>.</td>
+</tr>
+</table>
+</div>
+
+<h2>Condizionale, congiuntivo e imperativo</h2>
+<div class="card scroll">
+<svg viewBox="0 0 800 400" width="100%" style="min-width:640px" role="img" aria-label="Diagram showing how Italian conditional, subjunctive and imperative change from direct to indirect speech">
+<defs>
+<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dim)"/></marker>
+<marker id="ac2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+</defs>
+<g style="stroke:var(--dim)" stroke-width="1.5">
+<line x1="14" y1="34" x2="220" y2="34"/><line x1="234" y1="34" x2="550" y2="34"/><line x1="564" y1="34" x2="770" y2="34"/>
+</g>
+<g text-anchor="middle">
+<text class="ax" x="117" y="22" style="fill:var(--cond)">CONDIZIONALE</text>
+<text class="ax" x="392" y="22" style="fill:var(--cong)">CONGIUNTIVO · «Penso che…»</text>
+<text class="ax" x="667" y="22">IMPERATIVO</text>
+</g>
+
+<!-- DIRETTO -->
+<rect x="6" y="48" width="788" height="108" rx="12" style="fill:var(--ind-bg);stroke:var(--ind)" stroke-opacity=".5"/>
+<text x="20" y="67" font-size="12" font-weight="700" letter-spacing="1" style="fill:var(--ind)">DISCORSO DIRETTO · Luca: «…»</text>
+<g style="stroke:var(--ind);fill:var(--ind-box)" stroke-width="1.3">
+<rect x="12" y="78" width="100" height="62" rx="8"/><rect x="122" y="78" width="100" height="62" rx="8"/>
+<rect x="232" y="78" width="100" height="62" rx="8"/><rect x="342" y="78" width="100" height="62" rx="8"/>
+<rect x="452" y="78" width="100" height="62" rx="8"/><rect x="562" y="78" width="100" height="62" rx="8"/>
+<rect x="672" y="78" width="100" height="62" rx="8"/>
+</g>
+<g text-anchor="middle">
+<text class="t" x="62" y="101">Cond. presente</text><text class="f" x="62" y="121">mangerei</text>
+<text class="t" x="172" y="101">Cond. passato</text><text class="f" x="172" y="121">avrei mangiato</text>
+<text class="t" x="282" y="101">Cong. passato</text><text class="f" x="282" y="121">abbia mangiato</text>
+<text class="t" x="392" y="101">Cong. presente</text><text class="f" x="392" y="121">mangi</text>
+<text class="t" x="502" y="101">Cong. imperf.</text><text class="f" x="502" y="121">mangiassi</text>
+<text class="t" x="612" y="101">Imperativo</text><text class="f" x="612" y="121">Mangia!</text>
+<text class="t" x="722" y="101">Imper. negativo</text><text class="f" x="722" y="121">Non mangiare!</text>
+</g>
+
+<!-- FRECCE -->
+<g fill="none" stroke-width="1.6">
+<path d="M62,142 C62,215 117,215 117,288" style="stroke:var(--accent)" marker-end="url(#ac2)"/>
+<path d="M172,142 C172,215 117,215 117,288" style="stroke:var(--dim)" stroke-dasharray="4 4" marker-end="url(#ar2)"/>
+<path d="M282,142 L282,288" style="stroke:var(--accent)" marker-end="url(#ac2)"/>
+<path d="M392,142 C392,215 447,215 447,288" style="stroke:var(--accent)" marker-end="url(#ac2)"/>
+<path d="M502,142 C502,215 447,215 447,288" style="stroke:var(--dim)" stroke-dasharray="4 4" marker-end="url(#ar2)"/>
+<path d="M612,142 C612,215 667,215 667,288" style="stroke:var(--accent)" marker-end="url(#ac2)"/>
+<path d="M722,142 C722,215 667,215 667,288" style="stroke:var(--accent)" marker-end="url(#ac2)"/>
+</g>
+<g>
+<text class="s" x="182" y="222">resta</text>
+<text class="s" x="512" y="222">resta</text>
+</g>
+
+<!-- INDIRETTO -->
+<rect x="6" y="250" width="788" height="140" rx="12" style="fill:var(--cong-bg);stroke:var(--cong)" stroke-opacity=".5"/>
+<text x="20" y="269" font-size="12" font-weight="700" letter-spacing="1" style="fill:var(--cong)">DISCORSO INDIRETTO · Luca ha detto che… / pensava che…</text>
+<g stroke-width="1.3">
+<rect x="37" y="292" width="160" height="62" rx="8" style="stroke:var(--cond);fill:var(--cond-box)"/>
+<rect x="212" y="292" width="140" height="62" rx="8" style="stroke:var(--cong);fill:var(--cong-box)"/>
+<rect x="372" y="292" width="150" height="62" rx="8" style="stroke:var(--cong);fill:var(--cong-box)"/>
+<rect x="567" y="292" width="200" height="74" rx="8" style="stroke:var(--cong);fill:var(--cong-box)"/>
+</g>
+<g text-anchor="middle">
+<text class="t" x="117" y="316" style="fill:var(--cond)">Cond. passato</text><text class="f" x="117" y="336">avrebbe mangiato</text>
+<text class="t" x="282" y="316">Cong. trapassato</text><text class="f" x="282" y="336">avesse mangiato</text>
+<text class="t" x="447" y="316">Cong. imperfetto</text><text class="f" x="447" y="336">mangiasse</text>
+<text class="t" x="667" y="316">di (non) + infinito</text><text class="f" x="667" y="336">di (non) mangiare</text>
+<text class="s" x="667" y="355">oppure: che mangiassi</text>
+</g>
+<text class="s" x="20" y="380">Le frecce continue cambiano forma; quelle tratteggiate restano uguali.</text>
+</svg>
+</div>
+
+<div class="card scroll" style="margin-top:12px">
+<table>
+<tr><th>Diretto</th><th></th><th>Indiretto (dopo <i>ha detto che…</i>)</th></tr>
+<tr><td><span class="d">mangerei</span><br><span class="tense">condizionale presente</span></td><td><span class="chg">cambia</span></td><td><span class="c">avrebbe mangiato</span><br><span class="tense">condizionale passato</span></td></tr>
+<tr><td><span class="d">avrei mangiato</span><br><span class="tense">condizionale passato</span></td><td><span class="same">resta</span></td><td><span class="c">avrebbe mangiato</span><br><span class="tense">condizionale passato</span></td></tr>
+<tr><td>Penso che <span class="d">mangi</span><br><span class="tense">congiuntivo presente</span></td><td><span class="chg">cambia</span></td><td>pensava che <span class="i">mangiasse</span><br><span class="tense">congiuntivo imperfetto</span></td></tr>
+<tr><td>Penso che <span class="d">abbia mangiato</span><br><span class="tense">congiuntivo passato</span></td><td><span class="chg">cambia</span></td><td>pensava che <span class="i">avesse mangiato</span><br><span class="tense">congiuntivo trapassato</span></td></tr>
+<tr><td>Pensavo che <span class="d">mangiasse</span><br><span class="tense">congiuntivo imperfetto</span></td><td><span class="same">resta</span></td><td>pensava che <span class="i">mangiasse</span><br><span class="tense">congiuntivo imperfetto</span></td></tr>
+<tr><td><span class="d">Mangia!</span><br><span class="tense">imperativo</span></td><td><span class="chg">cambia</span></td><td>mi ha detto <span class="i">di mangiare</span> / <span class="i">che mangiassi</span><br><span class="tense">di + infinito / che + cong. imperfetto</span></td></tr>
+<tr><td><span class="d">Non mangiare!</span><br><span class="tense">imperativo negativo</span></td><td><span class="chg">cambia</span></td><td>mi ha detto <span class="i">di non mangiare</span><br><span class="tense">di non + infinito</span></td></tr>
+</table>
+</div>
+
+<h2>Anche tempo e luogo fanno un passo indietro</h2>
+<div class="card scroll">
+<table>
+<tr><th>Diretto</th><th>Indiretto</th><th>Esempio</th></tr>
+<tr><td><span class="d">oggi</span></td><td><span class="i">quel giorno</span></td><td rowspan="3">«<b>Domani</b> vengo <b>qui</b>.» →<br>Ha detto che <span class="i">il giorno dopo</span> sarebbe andato <span class="i">lì</span>.</td></tr>
+<tr><td><span class="d">ieri</span></td><td><span class="i">il giorno prima</span></td></tr>
+<tr><td><span class="d">domani</span></td><td><span class="i">il giorno dopo / l'indomani</span></td></tr>
+<tr><td><span class="d">ora / adesso</span></td><td><span class="i">allora / in quel momento</span></td><td></td></tr>
+<tr><td><span class="d">la settimana prossima</span></td><td><span class="i">la settimana seguente</span></td><td></td></tr>
+<tr><td><span class="d">due giorni fa</span></td><td><span class="i">due giorni prima</span></td><td></td></tr>
+<tr><td><span class="d">qui / qua</span></td><td><span class="i">lì / là</span></td><td></td></tr>
+<tr><td><span class="d">questo</span></td><td><span class="i">quello</span></td><td></td></tr>
+<tr><td><span class="d">venire</span></td><td><span class="i">andare</span> (spesso)</td><td></td></tr>
+</table>
+</div>
+
+<h2>Persone e domande</h2>
+<div class="card">
+<ul class="ex" style="margin-top:0">
+<li>«<b>Io</b> sono stanco.» → Luca ha detto che <b>(lui) era</b> stanco.</li>
+<li>«<b>Tu</b> sei bravo.» → Luca mi ha detto che <b>(io) ero</b> bravo.</li>
+<li>«È <b>la mia</b> macchina.» → Ha detto che era <b>la sua</b> macchina.</li>
+<li>«<b>Mi</b> piace.» → Ha detto che <b>gli</b> (lui) / <b>le</b> (lei) piaceva.</li>
+<li>«Vieni?» → Mi ha chiesto <b>se</b> venivo / venissi. <span class="tense">sì/no → se</span></li>
+<li>«Dove abiti?» → Mi ha chiesto <b>dove</b> abitavo / abitassi.</li>
+</ul>
+</div>
+
+<p class="note">Trappola principale: il futuro nel passato è il <b>condizionale passato</b>, non il condizionale semplice. «Ti chiamerò» → Ha detto che mi <i>avrebbe chiamato</i> (non <i>mi chiamerebbe</i>).</p>
+</main>
+</body>
+</html>
