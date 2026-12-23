@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vocabolario italiano</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#0f1216;--panel:#181d24;--panel2:#212832;--line:#2c343f;--txt:#eef2f6;--dim:#93a1b1;
+    --accent:#4ade80;--accent2:#38bdf8;--red:#f87171;--amber:#fbbf24}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:16px 16px 60px}
+  h1{font-size:20px;margin:0 0 14px} h1 span{color:var(--accent)}
+  h2{font-size:15px;margin:0 0 8px}
+  .top{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+  @media(max-width:860px){.top{grid-template-columns:1fr}}
+  textarea,select,input[type=text]{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit}
+  textarea{min-height:96px;resize:vertical}
+  .hint,.stat{font-size:13px;color:var(--dim);margin-top:8px} .hint b,.stat b{color:var(--txt)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .lab{font-size:13px;color:var(--dim);min-width:150px}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer}
+  .btn:hover{border-color:var(--dim)} .btn.main{background:var(--accent);border-color:var(--accent);color:#06210f}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);padding:6px 11px;border-radius:99px;font:13px/1.2 inherit;font-family:inherit;cursor:pointer}
+  .chip.sel{background:var(--accent);color:#06210f;border-color:var(--accent);font-weight:650}
+  :focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 8px}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:1180px}
+  th{font-size:12px;color:var(--dim);text-align:left;font-weight:600;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  tr:last-child td{border-bottom:0} tr.off td{opacity:.45} tr.play td{background:#17301f}
+  td.s{min-width:190px} td.e{min-width:160px;color:var(--dim)}
+  [contenteditable]{border-radius:6px;padding:2px 4px;margin:-2px -4px;outline-offset:0;display:inline-block;min-width:30px}
+  [contenteditable]:hover{background:var(--panel2)}
+  .noun{white-space:nowrap} .art{color:var(--accent2)} .arr{color:var(--dim);margin:0 4px}
+  td select{width:auto;padding:4px 6px;font-size:13px}
+  .mini{background:none;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:3px 8px;cursor:pointer;font-size:13px}
+  .mini:hover{border-color:var(--dim)} .mini.del{color:var(--red)}
+  .warn{display:block;color:var(--amber);font-size:12px;margin-top:3px;white-space:normal;max-width:230px}
+  .new{display:block;margin-top:5px}
+  .act{white-space:nowrap}
+  #out{display:none;height:220px;font:12px/1.5 ui-monospace,Menlo,monospace;margin-top:10px}
+  .empty{padding:26px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Vocabolario <span>italiano</span></h1>
+<div class="top">
+  <div class="box">
+    <h2><label for="inp">Aggiungi parole</label></h2>
+    <textarea id="inp" spellcheck="false" autocapitalize="off" placeholder="braccio&#10;zaino = backpack&#10;ginocchio | m. | il ginocchio → le ginocchia"></textarea>
+    <div class="row">
+      <select id="cat" style="width:auto" aria-label="Categoria"></select>
+      <button class="btn main" id="add">Aggiungi</button>
+      <button class="btn" id="ask">Copia richiesta per Claude</button>
+    </div>
+    <div class="stat" id="addStat" aria-live="polite"></div>
+    <div class="hint">Una parola per riga; basta il nome. Dopo <b>=</b> puoi scrivere il significato in inglese. Puoi anche incollare una tabella intera: <b>Nome | Genere | Singolare → plurale</b>, con o senza le frasi.</div>
+  </div>
+  <div class="box">
+    <h2>Audio</h2>
+    <div class="row"><span class="lab">Pausa per ripetere</span><span id="cPause"></span></div>
+    <div class="row"><span class="lab">Ripetizioni della frase</span><span id="cRep"></span></div>
+    <div class="row"><span class="lab">Traduzione inglese</span><span id="cEn"></span></div>
+    <div class="row"><span class="lab">Pronuncia con l'articolo</span><span id="cArt"></span></div>
+    <div class="row"><label class="lab" for="vIt">Voce italiana</label><select id="vIt" style="flex:1;width:auto;min-width:0"></select><button class="btn" id="tIt">▶ Prova</button></div>
+    <div class="row"><label class="lab" for="vEn">Voce inglese</label><select id="vEn" style="flex:1;width:auto;min-width:0"></select><button class="btn" id="tEn">▶ Prova</button></div>
+    <div class="hint">Queste voci valgono per l'ascolto qui. Per i file audio, le voci si scelgono in <b>Crea_audio.command</b>.</div>
+    <div class="row">
+      <button class="btn main" id="exp">Esporta script audio</button>
+      <button class="btn" id="playAll">▶ Ascolta qui</button>
+      <button class="btn" id="stop">■ Ferma</button>
+      <button class="btn" id="show">Mostra testo</button>
+    </div>
+    <div class="stat" id="stat" aria-live="polite"></div>
+    <textarea id="out" readonly aria-label="Script audio"></textarea>
+  </div>
+</div>
+<div class="bar">
+  <h2 id="count" style="margin:0 8px 0 0"></h2>
+  <select id="order" aria-label="Ordine delle parole e dell'audio" style="width:auto;padding:7px 9px;font-size:13px"><option value="az">Ordine: A → Z</option><option value="za">Ordine: Z → A</option><option value="new">Ordine: ultime aggiunte</option></select>
+  <button class="btn" id="all">Seleziona tutte</button>
+  <button class="btn" id="none">Deseleziona tutte</button>
+  <button class="btn" id="copy">Copia tabella</button>
+  <span class="hint" style="margin:0">Clicca su una parola o una frase per correggerla.</span>
+</div>
+<div class="scroll"><table>
+  <thead><tr><th>Audio</th><th>Nome</th><th>Genere</th><th>Singolare → plurale</th><th>Frase al singolare</th><th>Frase al plurale</th><th>Singolare in inglese</th><th>Plurale in inglese</th><th></th></tr></thead>
+  <tbody id="tb"></tbody></table></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+/* ============ FRASI GIÀ SCRITTE ============
+   nome|genere|plurale (f: = femminile al plurale)|categoria|inglese|frase sing.|EN|frase plur.|EN|[inglese plurale] */
+const BANK_TXT = `gomito|m|gomiti|corpo|elbow|Ho sbattuto il gomito contro la porta.|I banged my elbow against the door.|Non appoggiare i gomiti sul tavolo!|Don't put your elbows on the table!
+ginocchio|m|f:ginocchia|corpo|knee|Il ginocchio destro è gonfio.|My right knee is swollen.|Dopo la corsa avevo le ginocchia indolenzite.|After the run my knees were sore.
+guancia|f|guance|corpo|cheek|Il bambino ha la guancia sporca di cioccolato.|The child has chocolate on his cheek.|Con il freddo mi diventano rosse le guance.|My cheeks turn red in the cold.
+testa|f|teste|corpo|head|Mi gira la testa.|I feel dizzy.|Il drago aveva tre teste.|The dragon had three heads.
+occhio|m|occhi|corpo|eye|Mi è entrato qualcosa nell'occhio.|Something got in my eye.|Chiudi gli occhi e conta fino a dieci.|Close your eyes and count to ten.
+naso|m|nasi|corpo|nose|Mi cola il naso.|My nose is running.|I clown avevano i nasi rossi.|The clowns had red noses.
+orecchio|m|f:orecchie|corpo|ear|Mi fischia l'orecchio.|My ear is ringing.|Il coniglio ha le orecchie lunghe.|The rabbit has long ears.
+bocca|f|bocche|corpo|mouth|Non parlare con la bocca piena.|Don't talk with your mouth full.|Ho cinque bocche da sfamare.|I have five mouths to feed.
+mano|f|mani|corpo|hand|Dammi la mano.|Give me your hand.|Lavati le mani prima di mangiare.|Wash your hands before eating.
+braccio|m|f:braccia|corpo|arm|Alza il braccio destro.|Raise your right arm.|Mia nonna mi aspettava a braccia aperte.|My grandmother was waiting for me with open arms.
+piede|m|piedi|corpo|foot|Mi hai pestato il piede!|You stepped on my foot!|Ho sempre i piedi freddi.|My feet are always cold.
+stomaco|m|stomaci|corpo|stomach|Non prendere questa medicina a stomaco vuoto.|Don't take this medicine on an empty stomach.|Questi piatti sono troppo pesanti per i nostri stomaci.|These dishes are too heavy for our stomachs.
+barba|f|barbe|corpo|beard|Mi faccio la barba ogni mattina.|I shave every morning.|Le barbe lunghe sono di moda.|Long beards are in fashion.
+capello|m|capelli|corpo|hair|C'è un capello nella minestra!|There's a hair in the soup!|Mia sorella ha i capelli ricci.|My sister has curly hair.
+corpo|m|corpi|corpo|body|Il corpo umano è complesso.|The human body is complex.|I corpi celesti si muovono nello spazio.|Celestial bodies move through space.
+costola|f|costole|corpo|rib|Mi fa male una costola.|One of my ribs hurts.|Cadendo, si è rotto due costole.|He broke two ribs when he fell.
+dente|m|denti|corpo|tooth|Mi è caduto un dente.|One of my teeth fell out.|Lavati i denti prima di dormire.|Brush your teeth before going to sleep.
+dentifricio|m|dentifrici|oggetto|toothpaste|È finito il dentifricio.|We're out of toothpaste.|Questi dentifrici sono per bambini.|These toothpastes are for children.
+dito|m|f:dita|corpo|finger|Mi sono tagliato un dito.|I cut my finger.|Conta sulle dita, se ti aiuta.|Count on your fingers, if it helps.
+labbro|m|f:labbra|corpo|lip|Mi sono morso il labbro.|I bit my lip.|D'inverno ho sempre le labbra secche.|In winter my lips are always dry.
+osso|m|f:ossa|corpo|bone|Il cane ha nascosto l'osso in giardino.|The dog hid the bone in the garden.|Il calcio fa bene alle ossa.|Calcium is good for your bones.
+ciglio|m|f:ciglia|corpo|eyelash|Hai un ciglio sulla guancia.|You have an eyelash on your cheek.|Tua figlia ha le ciglia lunghissime.|Your daughter has very long eyelashes.
+gamba|f|gambe|corpo|leg|Luca si è rotto la gamba sciando.|Luca broke his leg skiing.|Dopo la salita mi tremavano le gambe.|After the climb my legs were shaking.
+schiena|f|schiene|corpo|back|Mi fa male la schiena da ieri.|My back has been hurting since yesterday.|State dritti con le schiene, ragazzi!|Keep your backs straight, guys!
+spalla|f|spalle|corpo|shoulder|Mi ha messo una mano sulla spalla.|He put a hand on my shoulder.|Il nuotatore ha le spalle larghe.|The swimmer has broad shoulders.
+collo|m|colli|corpo|neck|Ho dormito male e ho il collo rigido.|I slept badly and my neck is stiff.|Le giraffe hanno colli lunghissimi.|Giraffes have very long necks.
+cuore|m|cuori|corpo|heart|Mi batte forte il cuore.|My heart is beating fast.|La sua storia ha toccato i cuori di tutti.|Her story touched everyone's hearts.
+unghia|f|unghie|corpo|nail|Mi si è rotta un'unghia.|I broke a nail.|Smettila di mangiarti le unghie!|Stop biting your nails!
+gengiva|f|gengive|corpo|gum|Il dentista ha controllato la gengiva infiammata.|The dentist checked the inflamed gum.|Se ti sanguinano le gengive, vai dal dentista.|If your gums bleed, go to the dentist.
+lingua|f|lingue|corpo|tongue|Mi sono scottato la lingua con il caffè.|I burned my tongue on the coffee.|Mia cugina parla quattro lingue.|My cousin speaks four languages.|languages
+uovo|m|f:uova|cibo|egg|A colazione mangio un uovo sodo.|I have a boiled egg for breakfast.|Per la torta servono tre uova.|You need three eggs for the cake.
+pane|m|pani|cibo|bread|Compra il pane quando torni a casa.|Buy bread on your way home.|Il fornaio prepara pani di ogni forma.|The baker makes loaves of every shape.|loaves
+mela|f|mele|cibo|apple|Mangio una mela al giorno.|I eat an apple a day.|Le mele verdi sono un po' aspre.|Green apples are a bit sour.
+arancia|f|arance|cibo|orange|Mi sbucci un'arancia, per favore?|Can you peel an orange for me, please?|In Sicilia ho mangiato arance dolcissime.|In Sicily I ate very sweet oranges.
+ciliegia|f|ciliegie|cibo|cherry|Metti una ciliegia sulla torta.|Put a cherry on the cake.|A giugno raccogliamo le ciliegie.|In June we pick cherries.
+formaggio|m|formaggi|cibo|cheese|Vuoi un po' di formaggio sulla pasta?|Would you like some cheese on your pasta?|I formaggi francesi hanno un odore forte.|French cheeses have a strong smell.
+pesce|m|pesci|cibo|fish|Il venerdì mangiamo il pesce.|On Fridays we eat fish.|Nel lago ci sono molti pesci.|There are many fish in the lake.
+fungo|m|funghi|cibo|mushroom|Non toccare quel fungo: è velenoso!|Don't touch that mushroom: it's poisonous!|In autunno andiamo a cercare funghi.|In autumn we go looking for mushrooms.
+caffè|m|caffè|cibo|coffee|Prendo un caffè e arrivo.|I'll have a coffee and be right there.|Due caffè macchiati, per favore.|Two macchiato coffees, please.
+bicchiere|m|bicchieri|oggetto|glass|Vorrei un bicchiere d'acqua.|I'd like a glass of water.|I bicchieri puliti sono nella credenza.|The clean glasses are in the cupboard.
+coltello|m|coltelli|oggetto|knife|Questo coltello non taglia niente.|This knife doesn't cut anything.|I coltelli vanno a destra del piatto.|The knives go to the right of the plate.
+forchetta|f|forchette|oggetto|fork|Mi è caduta la forchetta.|I dropped my fork.|Mancano due forchette a tavola.|Two forks are missing from the table.
+cucchiaio|m|cucchiai|oggetto|spoon|Assaggia il sugo con questo cucchiaio.|Taste the sauce with this spoon.|Aggiungi due cucchiai di zucchero.|Add two spoons of sugar.
+piatto|m|piatti|oggetto|plate|Il piatto scotta, stai attento.|The plate is hot, be careful.|Stasera lavo io i piatti.|I'll wash the dishes tonight.
+tavolo|m|tavoli|oggetto|table|Abbiamo prenotato un tavolo per quattro.|We booked a table for four.|I tavoli fuori sono tutti occupati.|The tables outside are all taken.
+sedia|f|sedie|oggetto|chair|Questa sedia è molto scomoda.|This chair is very uncomfortable.|Prendi altre due sedie dalla cucina.|Get two more chairs from the kitchen.
+letto|m|letti|oggetto|bed|Ieri sera sono andato a letto presto.|Last night I went to bed early.|Nella camera ci sono due letti.|There are two beds in the room.
+lenzuolo|m|f:lenzuola|oggetto|sheet|C'è una macchia sul lenzuolo.|There's a stain on the sheet.|Cambio le lenzuola ogni domenica.|I change the sheets every Sunday.
+chiave|f|chiavi|oggetto|key|Ho perso la chiave della cantina.|I lost the key to the cellar.|Dove hai messo le chiavi della macchina?|Where did you put the car keys?
+porta|f|porte|oggetto|door|Chiudi la porta, c'è corrente.|Close the door, there's a draft.|Le porte dell'ascensore si sono bloccate.|The elevator doors got stuck.
+finestra|f|finestre|oggetto|window|Apri la finestra, fa caldo.|Open the window, it's hot.|Le finestre danno sul mare.|The windows look out on the sea.
+muro|m|muri|oggetto|wall|Ho appeso il quadro al muro.|I hung the picture on the wall.|I muri di questa casa sono sottili.|The walls of this house are thin.
+specchio|m|specchi|oggetto|mirror|Si è guardata allo specchio e ha sorriso.|She looked in the mirror and smiled.|Gli specchi fanno sembrare la stanza più grande.|Mirrors make the room look bigger.
+libro|m|libri|oggetto|book|Sto leggendo un libro molto divertente.|I'm reading a very funny book.|Ho lasciato i libri a casa di Anna.|I left the books at Anna's house.
+lettera|f|lettere|oggetto|letter|È arrivata una lettera per te.|A letter has arrived for you.|Mia nonna conserva tutte le lettere del nonno.|My grandmother keeps all of my grandfather's letters.
+telefono|m|telefoni|oggetto|phone|Il telefono è scarico.|The phone is dead.|Spegnete i telefoni durante il film.|Turn off your phones during the movie.
+macchina|f|macchine|oggetto|car|Ho parcheggiato la macchina davanti al cinema.|I parked the car in front of the cinema.|In centro ci sono troppe macchine.|There are too many cars downtown.
+bicicletta|f|biciclette|oggetto|bicycle|Vado al lavoro in bicicletta.|I go to work by bicycle.|Hanno noleggiato due biciclette.|They rented two bicycles.
+chitarra|f|chitarre|oggetto|guitar|Suono la chitarra da dieci anni.|I've been playing the guitar for ten years.|Nel negozio c'erano chitarre costosissime.|There were very expensive guitars in the shop.
+ombrello|m|ombrelli|oggetto|umbrella|Prendi l'ombrello, sta per piovere.|Take your umbrella, it's about to rain.|All'ingresso c'erano tanti ombrelli bagnati.|There were lots of wet umbrellas at the entrance.
+valigia|f|valigie|oggetto|suitcase|La mia valigia pesa troppo.|My suitcase is too heavy.|Hai già fatto le valigie?|Have you already packed your suitcases?
+spazzolino|m|spazzolini|oggetto|toothbrush|Ho dimenticato lo spazzolino in albergo.|I left my toothbrush at the hotel.|Cambiate gli spazzolini ogni tre mesi.|Change your toothbrushes every three months.
+sapone|m|saponi|oggetto|soap|In bagno manca il sapone.|There's no soap in the bathroom.|Al mercato vendono saponi alla lavanda.|They sell lavender soaps at the market.
+asciugamano|m|asciugamani|oggetto|towel|Mi passi un asciugamano pulito?|Can you pass me a clean towel?|Gli asciugamani sono stesi al sole.|The towels are hanging in the sun.
+pettine|m|pettini|oggetto|comb|Non trovo il pettine.|I can't find the comb.|Il parrucchiere usa pettini di legno.|The hairdresser uses wooden combs.
+scarpa|f|scarpe|vestito|shoe|Ho perso una scarpa sulla spiaggia.|I lost a shoe on the beach.|Queste scarpe mi stanno strette.|These shoes are tight on me.
+camicia|f|camicie|vestito|shirt|Devo stirare la camicia bianca.|I have to iron the white shirt.|In valigia ho messo tre camicie.|I packed three shirts in my suitcase.
+giacca|f|giacche|vestito|jacket|Mettiti la giacca, fa freddo.|Put your jacket on, it's cold.|Le giacche di pelle sono care.|Leather jackets are expensive.
+cappotto|m|cappotti|vestito|coat|Appendi il cappotto all'ingresso.|Hang your coat in the hallway.|A gennaio i cappotti sono in saldo.|Coats are on sale in January.
+calza|f|calze|vestito|sock|Hai un buco nella calza.|You have a hole in your sock.|D'inverno porto calze di lana.|In winter I wear wool socks.
+guanto|m|guanti|vestito|glove|Ho trovato un guanto per strada.|I found a glove on the street.|Mettiti i guanti, nevica.|Put your gloves on, it's snowing.
+cappello|m|cappelli|vestito|hat|Il vento mi ha portato via il cappello.|The wind blew my hat away.|Mio zio colleziona cappelli.|My uncle collects hats.
+cane|m|cani|animale|dog|Porto fuori il cane due volte al giorno.|I take the dog out twice a day.|I cani dei vicini abbaiano tutta la notte.|The neighbors' dogs bark all night.
+gatto|m|gatti|animale|cat|Il gatto dorme sul divano.|The cat is sleeping on the sofa.|Ai gatti non piace l'acqua.|Cats don't like water.
+cavallo|m|cavalli|animale|horse|Da bambina avevo un cavallo bianco.|As a little girl I had a white horse.|I cavalli corrono liberi nel campo.|The horses run free in the field.
+uccello|m|uccelli|animale|bird|Un uccello è entrato dalla finestra.|A bird came in through the window.|All'alba si sentono cantare gli uccelli.|At dawn you can hear the birds singing.
+amico|m|amici|persona|friend|Un mio amico vive a Bologna.|A friend of mine lives in Bologna.|Sabato vengono a cena i miei amici.|My friends are coming to dinner on Saturday.
+amica|f|amiche|persona|friend|La mia amica Sofia lavora in ospedale.|My friend Sofia works in a hospital.|Le mie amiche partono domani per Roma.|My friends are leaving for Rome tomorrow.
+uomo|m|uomini|persona|man|Quell'uomo ti sta cercando.|That man is looking for you.|Tre uomini aspettavano davanti alla banca.|Three men were waiting in front of the bank.
+donna|f|donne|persona|woman|La donna con il cappello è mia zia.|The woman with the hat is my aunt.|In quell'ufficio lavorano molte donne.|Many women work in that office.
+bambino|m|bambini|persona|child|Il bambino si è addormentato in macchina.|The child fell asleep in the car.|I bambini giocano in cortile.|The children are playing in the courtyard.
+moglie|f|mogli|persona|wife|Mia moglie arriva alle otto.|My wife arrives at eight.|Sono venuti alla festa con le mogli.|They came to the party with their wives.
+marito|m|mariti|persona|husband|Suo marito cucina benissimo.|Her husband cooks very well.|I mariti sono rimasti a guardare la partita.|The husbands stayed to watch the game.
+medico|m|medici|persona|doctor|Il medico mi ha detto di riposare.|The doctor told me to rest.|I medici hanno lavorato tutta la notte.|The doctors worked all night.
+dentista|m|dentisti|persona|dentist|Ho un appuntamento con il dentista alle tre.|I have an appointment with the dentist at three.|I dentisti consigliano di usare il filo interdentale.|Dentists recommend flossing.
+collega|m|colleghi|persona|colleague|Il mio collega è in ferie.|My colleague is on vacation.|Pranzo spesso con i colleghi.|I often have lunch with my colleagues.
+città|f|città|luogo|city|Firenze è una città piena d'arte.|Florence is a city full of art.|Le città italiane sono molto diverse tra loro.|Italian cities are very different from one another.
+casa|f|case|luogo|house|Abbiamo comprato una casa in campagna.|We bought a house in the country.|Le case del paese sono tutte colorate.|The houses in the village are all colorful.
+strada|f|strade|luogo|street|Questa strada porta al mare.|This road leads to the sea.|Di notte le strade sono vuote.|At night the streets are empty.
+spiaggia|f|spiagge|luogo|beach|Domani andiamo in spiaggia.|Tomorrow we're going to the beach.|In Sardegna ci sono spiagge bellissime.|There are beautiful beaches in Sardinia.
+albergo|m|alberghi|luogo|hotel|L'albergo è vicino alla stazione.|The hotel is near the station.|Ad agosto gli alberghi sono pieni.|In August the hotels are full.
+negozio|m|negozi|luogo|shop|Il negozio apre alle nove.|The shop opens at nine.|La domenica molti negozi sono chiusi.|Many shops are closed on Sundays.
+farmacia|f|farmacie|luogo|pharmacy|C'è una farmacia qui vicino?|Is there a pharmacy nearby?|Di notte poche farmacie restano aperte.|Few pharmacies stay open at night.
+parco|m|parchi|luogo|park|Corro nel parco ogni mattina.|I run in the park every morning.|Londra è famosa per i suoi parchi.|London is famous for its parks.
+lago|m|laghi|luogo|lake|Il lago era ghiacciato.|The lake was frozen.|D'estate visitiamo i laghi del nord.|In summer we visit the lakes in the north.
+ufficio|m|uffici|luogo|office|Sono ancora in ufficio.|I'm still at the office.|Gli uffici sono al terzo piano.|The offices are on the third floor.
+giorno|m|giorni|tempo|day|Che giorno è oggi?|What day is it today?|Restiamo a Napoli tre giorni.|We're staying in Naples for three days.
+notte|f|notti|tempo|night|Ho lavorato tutta la notte.|I worked all night.|D'estate le notti sono brevi.|In summer the nights are short.
+settimana|f|settimane|tempo|week|La settimana prossima parto per Milano.|I'm leaving for Milan next week.|Il corso dura sei settimane.|The course lasts six weeks.
+mese|m|mesi|tempo|month|Ci vediamo una volta al mese.|We see each other once a month.|Studio italiano da otto mesi.|I've been studying Italian for eight months.
+anno|m|anni|tempo|year|L'anno scorso siamo andati in Puglia.|Last year we went to Puglia.|Mio figlio ha dodici anni.|My son is twelve years old.
+problema|m|problemi|idea|problem|Non è un problema, ci penso io.|It's not a problem, I'll take care of it.|Abbiamo risolto tutti i problemi.|We solved all the problems.
+idea|f|idee|idea|idea|Mi è venuta un'idea.|I've had an idea.|Le tue idee sono sempre originali.|Your ideas are always original.
+viaggio|m|viaggi|idea|trip|Il viaggio in treno è stato lungo.|The train trip was long.|Nei miei viaggi ho conosciuto molte persone.|On my trips I've met many people.
+parola|f|parole|idea|word|Non conosco questa parola.|I don't know this word.|Non trovo le parole per ringraziarti.|I can't find the words to thank you.
+bugia|f|bugie|idea|lie|Mi hai detto una bugia!|You told me a lie!|Le bugie hanno le gambe corte.|Lies don't get you far.
+sogno|m|sogni|idea|dream|Stanotte ho fatto un sogno strano.|I had a strange dream last night.|Non rinunciare ai tuoi sogni.|Don't give up on your dreams.
+esame|m|esami|idea|exam|Domani ho un esame di storia.|Tomorrow I have a history exam.|Gli esami finiscono a luglio.|Exams end in July.
+paio|m|f:paia|oggetto|pair|Ho comprato un paio di occhiali da sole.|I bought a pair of sunglasses.|In valigia ho tre paia di scarpe.|I have three pairs of shoes in my suitcase.`;
+const BANK = {};
+BANK_TXT.trim().split("\n").forEach(l=>{ const c = l.split("|"); const f = c[2].startsWith("f:");
+  BANK[c[0]] = {w:c[0], g:c[1], gp:f?"f":c[1], pl:c[2].replace("f:",""), cat:c[3], en:c[4], s:c[5], sEn:c[6], p:c[7], pEn:c[8], enPl:c[9]||""}; });
+
+/* ============ GRAMMATICA ============ */
+const VOW = /^[aeiouàèéìòùh]/i, LO = /^(s[bcdfghlmnpqrtvz]|z|gn|ps|pn|x|y|i[aeiouàèéòù])/i;
+const kind = w => LO.test(w) ? "lo" : VOW.test(w) ? "v" : "c";
+function art(w, g, pl){
+  const k = kind(w);
+  if(pl) return g==="f" ? "le " : k==="c" ? "i " : "gli ";
+  if(g==="f") return VOW.test(w) && k!=="lo" ? "l'" : "la ";
+  return k==="lo" ? "lo " : k==="v" ? "l'" : "il ";
+}
+function un(w, g){ const k = kind(w);
+  return g==="f" ? (k==="v" ? "un'" : "una ") : k==="lo" ? "uno " : "un "; }
+function prep(p, w, g, pl){
+  const a = art(w,g,pl).trim(), b = {di:"de",a:"a",in:"ne",su:"su",da:"da"}[p];
+  const m = {"il":"l ","lo":"llo ","la":"lla ","l'":"ll'","i":"i ","gli":"gli ","le":"lle "};
+  return b + m[a];
+}
+function questo(w,g,pl){ return pl ? (g==="f"?"queste ":"questi ") : VOW.test(w)&&kind(w)==="v" ? "quest'" : g==="f"?"questa ":"questo "; }
+const agr = (stem,type,g,pl) => stem + (type==="o" ? (pl ? (g==="f"?"e":"i") : (g==="f"?"a":"o")) : (pl?"i":"e"));
+
+const F_EXC = new Set("mano radio foto moto auto eco metro biro virago libido chiave notte arte parte gente mente morte sorte carne neve nave croce luce pace voce noce pelle valle stirpe classe frase base fase crisi analisi tesi ipotesi sintesi fede sede rete sete siepe torre febbre fame nube legge serie specie moglie superficie patente corrente sorgente lente mente estate fronte fonte ponte_ capitale cattedrale morale vocale finale_ prigione canzone stagione ragione regione religione lezione stazione".split(" ").filter(x=>!x.endsWith("_")));
+const M_A = new Set("problema tema sistema programma clima panorama dramma schema poema diploma dilemma teorema aroma sintomo_ fantasma enigma trauma stemma plasma telegramma diagramma pigiama papa poeta pianeta cinema vaglia gorilla boia pirata profeta atleta collega duca monarca patriarca belga delta boa sofa_ karma dogma carisma prisma asma_ stratagemma".split(" ").filter(x=>!x.endsWith("_")));
+const IRR = { // plurali irregolari: [plurale, genere plurale]
+  uomo:["uomini","m"], dio:["dei","m"], bue:["buoi","m"], tempio:["templi","m"], ala:["ali","f"], arma:["armi","f"], mano:["mani","f"], moglie:["mogli","f"], superficie:["superfici","f"], eco:["echi","m"],
+  uovo:["uova","f"], dito:["dita","f"], braccio:["braccia","f"], ginocchio:["ginocchia","f"], labbro:["labbra","f"], osso:["ossa","f"], ciglio:["ciglia","f"], sopracciglio:["sopracciglia","f"], lenzuolo:["lenzuola","f"], paio:["paia","f"], miglio:["miglia","f"], centinaio:["centinaia","f"], migliaio:["migliaia","f"], grido:["grida","f"], urlo:["urla","f"], riso:["risa","f"], membro:["membri","m"], orecchio:["orecchie","f"],
+  carcere:["carceri","f"], zio:["zii","m"], pendio:["pendii","m"], addio:["addii","m"], rinvio:["rinvii","m"], leggio:["leggii","m"], mormorio:["mormorii","m"], fruscio:["fruscii","m"], oblio:["oblii","m"], belga:["belgi","m"] };
+const CIA_ACC = new Set("farmacia bugia magia allergia nostalgia energia strategia tecnologia biologia psicologia teologia ecologia analogia ideologia filologia cardiologia radiologia chirurgia liturgia elegia trilogia tipologia terapia_ regia antologia metodologia".split(" "));
+const CO_CI = new Set("amico nemico greco porco medico politico meccanico tecnico critico comico musicista_ classico storico chimico fisico matematico elettrico portico monaco sindaco stomaco parroco farmaco traffico manico_ grafico viatico veterinario_ domestico pubblico equivoco_ accademico cattolico romantico austriaco canonico organico asparago astrologo psicologo biologo teologo cardiologo radiologo dermatologo ginecologo archeologo sociologo geologo antropologo oncologo neurologo".split(" ").filter(x=>!x.endsWith("_")));
+const CO_CHI = new Set("fuoco gioco banco parco bosco arco cuoco sacco pacco blocco tacco fianco disco elenco palco tronco trucco lago ago fungo albergo mago drago luogo dialogo catalogo prologo epilogo obbligo carico incarico manico rammarico spago sugo rogo borgo chirurgo profugo naufrago solco fico succo turco tedesco affresco fresco gancio_ stucco sbocco parcheggio_ attacco distacco strascico valico intonaco embrione_".split(" ").filter(x=>!x.endsWith("_")));
+
+/* genere: ritorna [m|f, sicuro?] */
+function guessGender(w){
+  if(F_EXC.has(w)) return ["f",true];
+  if(M_A.has(w)) return ["m",true];
+  if(/ista$/.test(w)) return ["m","Anche femminile: la "+w+"."];
+  if(/(zione|sione|gione|tà|tù|trice|udine|enza|anza)$/.test(w)) return ["f",true];
+  if(/(ore|iere|ame|ile|ale)$/.test(w)) return ["m", /(ale|ile)$/.test(w) ? "Controlla il genere." : true];
+  if(/(o)$/.test(w)) return ["m",true];
+  if(/(a)$/.test(w)) return ["f",true];
+  if(/(ie|si)$/.test(w)) return ["f","Controlla il genere."];
+  return ["m","Controlla il genere."];
+}
+/* plurale: ritorna [plurale, genere plurale, avviso] */
+function guessPlural(w, g){
+  if(IRR[w]) return [...IRR[w], ""];
+  if(/[àèéìòù]$/.test(w) || /[^aeiou]$/.test(w) || /i$/.test(w) || /^(foto|moto|auto|radio|cinema|re|gru|tè|metro|biro|vaglia|gorilla|boia|boa|delta|euro|video)$/.test(w) && !(w==="metro"&&g==="m")) return [w,g,""];
+  if(/ie$/.test(w)) return [w,g,"Controlla il plurale."];
+  if(g==="f"){
+    if(/[cg]a$/.test(w)) return [w.slice(0,-1)+"he",g,""];
+    if(/[cg]ia$/.test(w)){
+      if(CIA_ACC.has(w) || /logia$/.test(w)) return [w.slice(0,-1)+"e",g,""];
+      return [/[aeiou][cg]ia$/.test(w) ? w.slice(0,-1)+"e" : w.slice(0,-2)+"e", g, ""];
+    }
+    if(/a$/.test(w)) return [w.slice(0,-1)+"e",g,""];
+    if(/o$/.test(w)) return [w,g,"Controlla il plurale."];
+    return [w.slice(0,-1)+"i",g,""];
+  }
+  if(/[cg]a$/.test(w)) return [w.slice(0,-1)+"hi",g,""];
+  if(/[cg]o$/.test(w)){
+    if(CO_CI.has(w)) return [w.slice(0,-1)+"i",g,""];
+    if(CO_CHI.has(w)) return [w.slice(0,-1)+"hi",g,""];
+    const ci = /(ico|aco)$/.test(w) || /ologo$/.test(w);
+    return [w.slice(0,-1)+(ci?"i":"hi"), g, "Controlla il plurale: -"+(w.slice(-2))+" può dare -"+w.slice(-2,-1)+"i o -"+w.slice(-2,-1)+"hi."];
+  }
+  if(/io$/.test(w)) return [w.slice(0,-1),g,""];
+  return [w.slice(0,-1)+"i",g,""];
+}
+const EN_IRR = {foot:"feet",tooth:"teeth",man:"men",woman:"women",child:"children",person:"people",mouse:"mice",goose:"geese",knife:"knives",wife:"wives",life:"lives",leaf:"leaves",loaf:"loaves",shelf:"shelves",half:"halves",wolf:"wolves",thief:"thieves",scarf:"scarves",fish:"fish",sheep:"sheep",hair:"hair",potato:"potatoes",tomato:"tomatoes",hero:"heroes"};
+function enPlural(n){ if(!n) return ""; const p = n.split(" "), l = p.pop();
+  const r = EN_IRR[l] || (/(s|x|z|ch|sh)$/.test(l) ? l+"es" : /[^aeiou]y$/.test(l) ? l.slice(0,-1)+"ies" : l+"s");
+  return [...p, r].join(" "); }
+
+/* ============ FRASI INVENTATE ============
+   {il} {un} {del} {al} {nel} {sul} {questo} = articolo o preposizione + nome · {N} = nome solo
+   {o:bell} = aggettivo in -o/-a/-i/-e · {e:grand} = aggettivo in -e/-i · EN: {n} = nome */
+const CATS = {auto:"Categoria: automatica", persona:"Persona", animale:"Animale", corpo:"Corpo", cibo:"Cibo", vestito:"Vestito", oggetto:"Oggetto", luogo:"Luogo", tempo:"Tempo", idea:"Idea", altro:"Altro"};
+const TPL = {
+ persona:[[["Ieri ho conosciuto {un} molto {o:simpatic}.","Yesterday I met a very nice {n}."],["Devo parlare con {il} prima di stasera.","I have to talk to the {n} before tonight."],["{il} è {o:arrivat} in ritardo.","The {n} arrived late."],["Chiedi {al}: lo sa di sicuro.","Ask the {n}: they surely know."],["Ho dato il mio numero {al}.","I gave my number to the {n}."]],
+  [["{il} sono {o:arrivat} tutti insieme.".replace("tutti ",""),"The {n} arrived together."],["Conosco due {N} molto {o:simpatic}.","I know two very nice {n}."],["{o:Alcun} {N} non erano d'accordo.","Some {n} didn't agree."],["Abbiamo invitato anche {il}.","We invited the {n} too."],["Ho parlato a lungo con {il}.","I talked with the {n} for a long time."]]],
+ animale:[[["Nel parco ho visto {un}.","I saw {a} in the park."],["{il} dorme all'ombra.","The {n} is sleeping in the shade."],["Mia figlia ha disegnato {un}.","My daughter drew {a}."],["{il} si è {o:nascost} dietro un albero.","The {n} hid behind a tree."]],
+  [["Nel prato c'erano due {N}.","There were two {n} in the meadow."],["Da piccolo avevo paura {del}.","As a child I was afraid of the {n}."],["{il} cercano da mangiare all'alba.","The {n} look for food at dawn."],["Abbiamo fotografato {il} da lontano.","We photographed the {n} from a distance."]]],
+ corpo:[[["Mi fa male {il}.","My {n} hurts."],["Il medico mi ha controllato {il}.","The doctor checked my {n}."],["Ho messo del ghiaccio {sul}.","I put some ice on my {n}."]],
+  [["Mi fanno male {il}.","My {n} hurt."],["Il medico mi ha controllato {il}.","The doctor checked my {n}."],["Dopo la palestra mi facevano male {il}.","After the gym my {n} hurt."]]],
+ cibo:[[["{il} è {o:finit}: bisogna fare la spesa.","The {n} is finished: we need to go shopping."],["Compro {il} al mercato.","I buy the {n} at the market."],["Hai assaggiato {il}?","Have you tasted the {n}?"],["{questo} è {o:buonissim}!","This {n} is delicious!"]],
+  [["{questo} sono {o:buonissim}!","These {n} are delicious!"],["Mia nonna prepara {il} la domenica.","My grandmother makes the {n} on Sundays."],["Hai comprato {il} per stasera?","Did you buy the {n} for tonight?"],["{il} sono {o:finit}.","The {n} are all gone."]]],
+ vestito:[[["Mi sono {me} {un} {o:nuov}.","I bought myself a new {n}."],["Hai visto {il} che cercavo?","Have you seen the {n} I was looking for?"],["{questo} ti sta benissimo.","This {n} looks great on you."],["Devo lavare {il} prima di partire.","I have to wash the {n} before leaving."]],
+  [["{il} sono nel secondo cassetto.","The {n} are in the second drawer."],["{questo} ti stanno benissimo.","These {n} look great on you."],["In vetrina c'erano {N} di tutti i colori.","There were {n} of every color in the window."],["Metti in valigia anche {il}.","Pack the {n} too."]]],
+ oggetto:[[["Mi presti {il} per un momento?","Can you lend me the {n} for a moment?"],["Ho comprato {un} {o:nuov}.","I bought a new {n}."],["Dove hai messo {il}?","Where did you put the {n}?"],["{il} si è {o:rott} ieri.","The {n} broke yesterday."],["Ho dimenticato {il} a casa di Marco.","I left the {n} at Marco's house."]],
+  [["Dove hai messo {il}?","Where did you put the {n}?"],["{il} sono sul tavolo.","The {n} are on the table."],["In quel negozio vendono {N} a buon prezzo.","That shop sells {n} at good prices."],["{questo} sono {o:vecchi}, ma funzionano ancora.","These {n} are old, but they still work."],["Ho messo via {il}.","I put the {n} away."]]],
+ luogo:[[["Ci vediamo davanti {al} alle otto.","We'll meet in front of the {n} at eight."],["C'è {un} qui vicino?","Is there {a} near here?"],["{il} era {o:pien} di gente.","The {n} was full of people."],["Abito vicino {al}.","I live near the {n}."]],
+  [["In questa zona ci sono due {N}.","There are two {n} in this area."],["{il} del centro sono sempre {o:affollat}.","The {n} downtown are always crowded."],["Abbiamo visitato {il} più {o:famos}.","We visited the most famous {n}."],["Ad agosto {il} sono {o:vuot}.","In August the {n} are empty."]]],
+ tempo:[[["È stato {un} indimenticabile.".replace("stato","{o:stat}"),"It was an unforgettable {n}."],["{il} è {o:passat} in fretta.","The {n} went by quickly."],["Ricordo bene {quel}.","I remember that {n} well."]],
+  [["Sono già {o:passat} due {N}.","Two {n} have already gone by."],["Ho aspettato {o:quest} {N} con impazienza.","I waited impatiently for these {n}."],["{il} passano in fretta.","The {n} go by quickly."]]],
+ idea:[[["È {un} importante.","It's an important {n}."],["Parliamo {del} con calma.","Let's talk calmly about the {n}."],["Per me {il} conta molto.","The {n} matters a lot to me."],["Mi ha spiegato {il} in poche parole.","He explained the {n} to me in a few words."]],
+  [["Non tutti {il} sono {e:ugual}.".replace("tutti","{o:tutt}"),"Not all {n} are the same."],["Abbiamo parlato {del} per ore.","We talked about the {n} for hours."],["Ci sono {N} che non si dimenticano.","There are {n} you never forget."]]],
+ altro:[[["Ecco {il} di cui ti parlavo.","Here is the {n} I was telling you about."],["Non mi aspettavo {un} così.","I wasn't expecting {a} like that."],["Mi ricordo bene {del}.","I remember the {n} well."]],
+  [["Ecco {il} di cui ti parlavo.","Here are the {n} I was telling you about."],["{questo} sono {o:divers} dal solito.","These {n} are different from usual."],["Mi ricordo bene {del}.","I remember the {n} well."]]]
+};
+TPL.vestito[0][0] = ["Ho comprato {un} {o:nuov}.","I bought a new {n}."];
+const cap = s => s.replace(/^(["«(]?)(\p{Ll})/u, (m,a,b)=>a+b.toUpperCase());
+function fill(t, o, pl){
+  const w = pl ? o.pl : o.w, g = pl ? o.gp : o.g, n = pl ? (o.enPl || enPlural(o.en)) : o.en;
+  const it = t[0].replace(/\{(o|e):([^}]+)\}/g,(m,ty,st)=>agr(st,ty,g,pl).replace(/ii$/,"i").replace(/^vecchie$/,"vecchie"))
+    .replace(/\{(\w+)\}/g,(m,k)=>({il:art(w,g,pl)+w, un:un(w,g)+w, del:prep("di",w,g,pl)+w, al:prep("a",w,g,pl)+w, nel:prep("in",w,g,pl)+w, sul:prep("su",w,g,pl)+w,
+       questo:questo(w,g,pl)+w, quel:(g==="f" ? (kind(w)==="v"?"quell'":"quella ") : {lo:"quello ",v:"quell'",c:"quel "}[kind(w)])+w, N:w})[k]);
+  const en = n ? t[1].replace("{a}", (/^[aeiou]/i.test(n)?"an ":"a ")+n).replace("{n}", n) : "";
+  return [cap(it), cap(en)];
+}
+function invent(o, pl){
+  const list = (TPL[o.cat] || TPL.altro)[pl?1:0], cur = pl ? o.p : o.s;
+  let c = list.map(t=>fill(t,o,pl)).filter(x=>x[0]!==cur);
+  // evita la stessa frase-modello usata dalla parola precedente
+  const r = c[Math.floor(Math.random()*c.length)];
+  if(pl){ o.p = r[0]; o.pEn = r[1]; o.pt = 1; } else { o.s = r[0]; o.sEn = r[1]; o.st = 1; }
+}
+function bankSent(o, pl){
+  const b = BANK[o.w]; if(!b || b.pl!==o.pl) return false;
+  if(pl){ if(o.p===b.p) return false; o.p=b.p; o.pEn=b.pEn; o.pt=0; } else { if(o.s===b.s) return false; o.s=b.s; o.sEn=b.sEn; o.st=0; }
+  return true;
+}
+
+/* ============ LETTURA DI CIÒ CHE SCRIVI ============ */
+const clean = s => String(s).replace(/[*_`]/g,"").replace(/[\[\]¶|<>]/g,"").replace(/’/g,"'").replace(/\s+/g," ").trim();
+function noun(s){                        // "il ginocchio (m.)" -> {w, g}
+  s = clean(s).replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim().replace(/[.,;:]+$/,"");
+  const m = s.match(/^(il|lo|la|i|gli|le|uno|una|un)\s+(.+)$/i) || s.match(/^(l|un)'\s*(.+)$/i);
+  const a = m ? m[1].toLowerCase() : "", w = (m ? m[2] : s).toLowerCase();
+  return {w, g: /^(il|lo|i|gli|uno)$/.test(a) ? "m" : /^(la|le|una)$/.test(a) ? "f" : ""};
+}
+function parseLine(line){
+  line = line.trim(); if(!line) return [];
+  let c;
+  if(line.includes("|")){
+    c = line.replace(/^\||\|$/g,"").split("|").map(clean);
+    if(c.every(x=>/^[-: ]*$/.test(x)) || /^(nome|noun)\b/i.test(c[0])) return [];
+  } else if(/→|->/.test(line) && line.includes(",")) c = line.split(",").map(clean);
+  else if(line.includes("\t")) c = line.split("\t").map(clean);
+  else {
+    const [l, en] = line.split(/\s*=\s*/);
+    return (/→|->/.test(l) ? [l] : l.split(/[,;]/)).map(x=>x.replace(/^\s*(\d+[.)-]|[-•])\s*/,"")).filter(x=>x.trim())
+      .map(x=>{ const [a,b] = x.split(/→|->/); return Object.assign(mk(a, b), {en: en ? clean(en) : ""}); });
+  }
+  const isArr = x => /→|->/.test(x||"");
+  let o, rest;
+  if(isArr(c[0])){ const [a,b] = c[0].split(/→|->/); o = mk(a,b); rest = c.slice(1); }
+  else {
+    const g = /^m/i.test(c[1]||"") ? "m" : /^f/i.test(c[1]||"") ? "f" : "";
+    if(isArr(c[2])){ const [a,b] = c[2].split(/→|->/); o = mk(a,b); rest = c.slice(3); }
+    else if(c.length>=4){ o = mk(c[2]||c[0], c[3]); rest = c.slice(4); }
+    else { o = mk(c[0]); rest = c.slice(3); }
+    if(g) o.g = g;
+  }
+  [o.s,o.p,o.sEn,o.pEn] = [0,1,2,3].map(i=>rest[i]||"");
+  o.en = rest[4]||"";
+  return [o];
+}
+function mk(a, b){
+  const x = noun(a), y = b ? noun(b.split(/\(\s*o\b| o | \/ /)[0]) : null;
+  return {w:x.w, g:x.g, pl:y&&y.w||"", gp:y&&y.g||"", s:"",p:"",sEn:"",pEn:"",en:""};
+}
+function build(r, cat){
+  const b = BANK[r.w], warn = [];
+  const o = {w:r.w, on:true, en:r.en || (b?b.en:""), cat: cat!=="auto" ? cat : b ? b.cat : guessCat(r.w)};
+  if(b && (!r.g||r.g===b.g) && (!r.pl||r.pl===b.pl)){ o.g=b.g; o.gp=b.gp; o.pl=b.pl; if(b.enPl && !r.en) o.enPl=b.enPl; }
+  else {
+    const G = guessGender(r.w); o.g = r.g || G[0];
+    if(!r.g && G[1]!==true) warn.push(G[1]);
+    if(r.pl){ o.pl = r.pl; o.gp = r.gp || (IRR[r.w]&&IRR[r.w][0]===r.pl ? IRR[r.w][1] : o.g); }
+    else { const P = guessPlural(r.w,o.g); o.pl=P[0]; o.gp=P[1]; if(P[2]) warn.push(P[2]); }
+  }
+  o.warn = warn.join(" ");
+  if(r.s){ o.s=r.s; o.sEn=r.sEn; } else if(!bankSent(o,false)) invent(o,false);
+  if(r.p){ o.p=r.p; o.pEn=r.pEn; } else if(!bankSent(o,true)) invent(o,true);
+  return o;
+}
+function guessCat(w){
+  if(/(ista|tore|trice|iere|iera|ologo|ologa)$/.test(w)) return "persona";
+  if(/(zione|sione|tà|tù|enza|anza|ismo|ezza|udine)$/.test(w)) return "idea";
+  if(/(teca|teria|eria)$/.test(w)) return "luogo";
+  return "altro";
+}
+
+/* ============ STATO ============ */
+const KEY = "italianvocabulary-v1";
+let S = {words:null, pause:4000, rep:1, en:true, art:true, order:"az"};
+try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+if(!S.words) S.words = "gomito ginocchio guancia testa occhio naso orecchio bocca mano braccio piede stomaco barba capello corpo costola dente dentifricio".split(" ").map(w=>build(mk(w),"auto"));
+/* L'ordine della tabella è anche l'ordine (e il numero) dei file audio. n = ordine di aggiunta. */
+function sortWords(){
+  let top = S.words.reduce((m,o)=>Math.max(m,o.n||0),0);
+  for(let i=S.words.length-1;i>=0;i--) if(!S.words[i].n) S.words[i].n = ++top;
+  const az = (a,b)=>a.w.localeCompare(b.w,"it");
+  S.words.sort(S.order==="new" ? (a,b)=>b.n-a.n : S.order==="za" ? (a,b)=>az(b,a) : az);
+}
+let saveErr = false;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); saveErr=false; }catch(e){ saveErr=true; } }
+
+/* ============ TABELLA ============ */
+const esc = s => String(s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ed = (f,v,l) => `<span contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${l}" data-f="${f}">${esc(v)}</span>`;
+function draw(){
+  $("tb").innerHTML = S.words.map((o,i)=>`<tr data-i="${i}" class="${o.on?"":"off"}">
+    <td><input type="checkbox" data-a="on" ${o.on?"checked":""} aria-label="Includi ${esc(o.w)} nell'audio"></td>
+    <td><b>${esc(o.w)}</b><br>${ed("en",o.en||"…","Significato in inglese")}</td>
+    <td><select data-a="g" aria-label="Genere"><option value="mm">maschile</option><option value="ff">femminile</option><option value="mf">m. → f.</option><option value="fm">f. → m.</option></select><br><select data-a="cat" aria-label="Categoria" style="margin-top:5px;color:var(--dim)">${Object.entries(CATS).slice(1).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></td>
+    <td class="noun"><span class="art">${art(o.w,o.g,false)}</span>${ed("w",o.w,"Singolare")}<span class="arr">→</span><span class="art">${art(o.pl,o.gp,true)}</span>${ed("pl",o.pl,"Plurale")}${o.warn?`<span class="warn">${esc(o.warn)} <button class="mini" data-a="ok">Va bene</button></span>`:""}</td>
+    <td class="s">${ed("s",o.s,"Frase al singolare")}<span class="new"><button class="mini" data-a="ns">Altra frase</button></span></td>
+    <td class="s">${ed("p",o.p,"Frase al plurale")}<span class="new"><button class="mini" data-a="np">Altra frase</button></span></td>
+    <td class="e">${ed("sEn",o.sEn||"…","Singolare in inglese")}</td><td class="e">${ed("pEn",o.pEn||"…","Plurale in inglese")}</td>
+    <td class="act"><button class="mini" data-a="play" aria-label="Ascolta ${esc(o.w)}">▶</button> <button class="mini del" data-a="del" aria-label="Elimina ${esc(o.w)}">✕</button></td></tr>`).join("")
+    || `<tr><td colspan="9" class="empty">Nessuna parola. Scrivine una qui sopra.</td></tr>`;
+  S.words.forEach((o,i)=>{ const q=$("tb").rows[i].querySelectorAll("select"); q[0].value = o.g+o.gp; q[1].value = o.cat; });
+  stats();
+}
+function stats(){
+  const n = S.words.filter(o=>o.on).length;
+  $("count").textContent = S.words.length+(S.words.length===1?" parola":" parole")+", "+n+" nell'audio";
+  const ms = S.words.filter(o=>o.on).reduce((a,o)=>a+steps(o).reduce((x,s)=>x+s.gap+s.text.length*70,0),0);
+  $("stat").textContent = (n ? "Durata: circa "+(ms<90000 ? Math.round(ms/1000)+" secondi" : Math.round(ms/60000)+" minuti")+". Un file per ogni parola." : "Seleziona almeno una parola.")
+    + (saveErr ? " Attenzione: il browser non salva le parole; usa Copia tabella." : "");
+  if($("out").style.display==="block") $("out").value = script();
+}
+function done(){ sortWords(); save(); draw(); }
+$("tb").addEventListener("click", e=>{
+  const b = e.target.closest("[data-a]"); if(!b || b.tagName==="SELECT") return;
+  const i = +b.closest("tr").dataset.i, o = S.words[i], a = b.dataset.a;
+  if(a==="on"){ o.on = b.checked; b.closest("tr").className = o.on?"":"off"; save(); stats(); return; }
+  if(a==="play"){ play([i]); return; }
+  if(a==="del"){ stop(); S.words.splice(i,1); $("addStat").innerHTML = "Eliminata: <b>"+esc(o.w)+"</b>. <button class='mini' id='undo'>Annulla</button>";
+    $("undo").onclick = ()=>{ S.words.splice(i,0,o); $("addStat").textContent=""; done(); }; }
+  if(a==="ok") o.warn = "";
+  if(a==="ns"){ if(!(o.st && Math.random()<.25 && bankSent(o,false))) invent(o,false); }
+  if(a==="np"){ if(!(o.pt && Math.random()<.25 && bankSent(o,true))) invent(o,true); }
+  done();
+});
+$("tb").addEventListener("change", e=>{
+  if(e.target.dataset.a==="cat"){ const o = S.words[+e.target.closest("tr").dataset.i]; o.cat = e.target.value; redo(o); done(); return; }
+  if(e.target.dataset.a!=="g") return;
+  const o = S.words[+e.target.closest("tr").dataset.i]; o.g = e.target.value[0]; o.gp = e.target.value[1]; o.warn = "";
+  redo(o); done();
+});
+function redo(o){ if(o.st) invent(o,false); if(o.pt) invent(o,true); }   // solo le frasi inventate, mai quelle scritte da te
+$("tb").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.isContentEditable){ e.preventDefault(); e.target.blur(); } });
+$("tb").addEventListener("focusin", e=>{ if(e.target.isContentEditable && e.target.textContent==="…") e.target.textContent=""; });
+$("tb").addEventListener("focusout", e=>{
+  const f = e.target.dataset && e.target.dataset.f; if(!f) return;
+  const o = S.words[+e.target.closest("tr").dataset.i]; if(!o) return;
+  let v = clean(e.target.textContent); if(v==="…") v="";
+  if(f==="w"||f==="pl") v = v.toLowerCase();
+  if(v===(o[f]||"")){ if(!v) e.target.textContent="…"; return; }
+  if(!v && /^(w|pl|s|p)$/.test(f)){ e.target.textContent = o[f]; return; }
+  o[f] = v;
+  if(f==="s") o.st=0; if(f==="p") o.pt=0;
+  if(f==="en") o.enPl="";
+  if(f==="w"||f==="pl"){ o.warn=""; redo(o); }
+  if(f==="en") redo(o);
+  save(); setTimeout(f==="w"?done:draw,150);          // lascia arrivare il clic che ha tolto il focus
+});
+
+/* ============ AGGIUNGERE ============ */
+$("cat").innerHTML = Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("add").onclick = ()=>{
+  const rows = $("inp").value.split("\n").flatMap(parseLine).filter(r=>/^[\p{L}' -]+$/u.test(r.w));
+  if(!rows.length){ $("addStat").textContent = "Scrivi almeno un nome italiano."; return; }
+  let add=0, upd=0, same=0;
+  rows.reverse().forEach(r=>{
+    const i = S.words.findIndex(o=>o.w===r.w);
+    if(i<0){ S.words.unshift(build(r,$("cat").value)); add++; return; }
+    if(!(r.s||r.p||r.g||r.pl||r.en)){ same++; return; }
+    const old = S.words[i];
+    const o = build({...r, g:r.g||old.g, pl:r.pl||old.pl, gp:r.gp||old.gp, en:r.en||old.en, s:r.s||(old.st?"":old.s), sEn:r.sEn||(old.st?"":old.sEn), p:r.p||(old.pt?"":old.p), pEn:r.pEn||(old.pt?"":old.pEn)}, $("cat").value==="auto"?old.cat:$("cat").value);
+    o.on = old.on; o.n = old.n; S.words[i] = o; upd++;
+  });
+  $("inp").value = "";
+  $("addStat").textContent = [add&&add+(add>1?" aggiunte":" aggiunta"), upd&&upd+(upd>1?" aggiornate":" aggiornata"), same&&same+" già presenti"].filter(Boolean).join(", ")+".";
+  done();
+};
+$("inp").addEventListener("keydown", e=>{ if(e.key==="Enter" && (e.metaKey||e.ctrlKey)) $("add").click(); });
+async function copyText(t, where, msg){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  $(where).textContent = msg;
+}
+$("ask").onclick = ()=>{
+  const typed = $("inp").value.split("\n").flatMap(parseLine).map(r=>r.w);
+  const l = typed.length ? typed : S.words.filter(o=>o.st||o.pt).map(o=>o.w);
+  if(!l.length){ $("addStat").textContent = "Scrivi prima le parole: tutte quelle in tabella hanno già frasi su misura."; return; }
+  copyText("Per ognuno di questi nomi italiani inventa una frase naturale al singolare e una al plurale (livello B1-B2, massimo 12 parole). Rispondi solo con una tabella Markdown in un blocco di codice, con queste colonne esatte:\n\n| Nome | Genere | Singolare → plurale | Frase al singolare | Frase al plurale | Singolare in inglese | Plurale in inglese | Significato |\n\nEsempio: | braccio | m. | il braccio → le braccia | Alza il braccio destro. | Mi aspettava a braccia aperte. | Raise your right arm. | She was waiting for me with open arms. | arm |\n\nParole: "+l.join(", "),
+    "addStat", "Richiesta copiata per "+l.length+(l.length>1?" parole":" parola")+". Incollala in Claude, poi incolla qui la tabella che ti risponde.");
+};
+$("copy").onclick = ()=> copyText("| Nome | Genere | Singolare → plurale | Frase al singolare | Frase al plurale | Singolare in inglese | Plurale in inglese | Significato |\n|---|---|---|---|---|---|---|---|\n"+
+  S.words.map(o=>`| ${o.w} | ${o.g}. | ${art(o.w,o.g,false)+o.w} → ${art(o.pl,o.gp,true)+o.pl}${o.g!==o.gp?` (${o.gp}.)`:""} | ${o.s} | ${o.p} | ${o.sEn||""} | ${o.pEn||""} | ${o.en||""} |`).join("\n"), "addStat", "Tabella copiata. Puoi conservarla come copia di sicurezza: incollata qui, ripristina le parole.");
+$("all").onclick = ()=>{ S.words.forEach(o=>o.on=true); done(); };
+$("none").onclick = ()=>{ S.words.forEach(o=>o.on=false); done(); };
+
+/* ============ AUDIO ============
+   steps() è l'unica fonte: la usano sia l'ascolto nel browser sia lo script esportato. */
+function chips(id, key, opts){ const el=$(id); el.innerHTML="";
+  opts.forEach(([v,l])=>{ const b=document.createElement("button"); b.className="chip"+(S[key]===v?" sel":""); b.textContent=l; b.style.margin="0 6px 4px 0"; b.setAttribute("aria-pressed",S[key]===v);
+    b.onclick=()=>{ S[key]=v; save(); chips(id,key,opts); stats(); }; el.appendChild(b); }); }
+chips("cPause","pause",[[1000,"1 s"],[2000,"2 s"],[3000,"3 s"],[4000,"4 s"],[6000,"6 s"],[8000,"8 s"],[10000,"10 s"]]);
+chips("cRep","rep",[[1,"1 volta"],[2,"2 volte"],[3,"3 volte"]]);
+chips("cEn","en",[[true,"Sì"],[false,"No"]]);
+chips("cArt","art",[[true,"Sì"],[false,"No"]]);
+const G = {m:"maschile", f:"femminile"};
+function steps(o){
+  const r=[], it=(text,gap)=>r.push({l:"it",text,gap}), en=(text,gap)=>{ if(S.en && text) r.push({l:"en",text:/[.!?…]$/.test(text)?text:text+".",gap}); };
+  const wp = Math.min(S.pause, 3000);             // una parola sola richiede meno tempo di una frase
+  it("La parola: "+o.w+",", 150);
+  it("è "+(o.g===o.gp ? G[o.g]+(o.w===o.pl?" e invariabile":"") : G[o.g]+" al singolare e "+G[o.gp]+" al plurale")+".", 700);
+  en(o.en, 900);
+  it("La pronuncia è:", 300); it(o.w+".", wp); it(o.pl+".", wp);
+  if(S.art){ it("Con l'articolo:", 300); it(art(o.w,o.g,false)+o.w+".", wp); it(art(o.pl,o.gp,true)+o.pl+".", wp); }
+  [["Al singolare:",o.s,o.sEn],["Al plurale:",o.p,o.pEn]].forEach(([h,t,e])=>{
+    it(h,400);
+    for(let k=0;k<S.rep;k++){ it(t,S.pause); if(k===0) en(e,1200); }
+  });
+  r[r.length-1].gap = Math.max(r[r.length-1].gap, 2000);
+  return r;
+}
+/* Formato per render-audio.sh: "¶VOC¶ nome" apre un nuovo file (non si pronuncia),
+   "¶EN¶ " = voce inglese, [[slnc N]] = silenzio in millisecondi. */
+function script(){
+  return S.words.filter(o=>o.on).map(o=>["¶VOC¶ "+o.w.replace(/[\s'"\/]+/g,"-"), "[[slnc 500]]",
+    ...steps(o).map(s=>(s.l==="en"?"¶EN¶ ":"")+s.text+" [[slnc "+s.gap+"]]")].join("\n")).join("\n")+"\n";
+}
+function fileName(){ const d=new Date(), z=n=>String(n).padStart(2,"0");
+  return "audio-script-vocabolario-"+S.words.filter(o=>o.on).length+"parole-pausa"+S.pause/1000+"s-"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+".txt"; }
+
+/* ascolto nel browser */
+let run = 0;
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+function voices(l){
+  const score = v => (/premium|enhanced|siri/i.test(v.name)?40:0)+(/paola|alice|federica|luca|emma|ava|samantha/i.test(v.name)?20:0)+(v.localService?10:0);
+  return speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(l)).sort((a,b)=>score(b)-score(a)); }
+function voice(l){ const v = voices(l), want = l==="it" ? S.vIt : S.vEn; return v.find(x=>x.voiceURI===want) || v[0]; }
+function drawVoices(){
+  if(!window.speechSynthesis) return;
+  [["it","vIt"],["en","vEn"]].forEach(([l,id])=>{ const vs = voices(l), cur = voice(l);
+    $(id).innerHTML = vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("") || "<option>Nessuna voce trovata</option>";
+    $(id).disabled = !vs.length; if(cur) $(id).value = cur.voiceURI; });
+}
+[["it","vIt","tIt","Ciao! Il braccio, le braccia."],["en","vEn","tEn","Hello! The arm, the arms."]].forEach(([l,id,t,text])=>{
+  $(id).onchange = ()=>{ S[id] = $(id).value; save(); };
+  $(t).onclick = ()=>{ stop(); if(window.speechSynthesis && voice(l)) say({l,text}); };
+});
+if(window.speechSynthesis){ speechSynthesis.addEventListener("voiceschanged", drawVoices); [0,500,2000].forEach(ms=>setTimeout(drawVoices,ms)); }
+function say(s){ return new Promise(res=>{ const u = new SpeechSynthesisUtterance(s.text), v = voice(s.l);
+  if(v) u.voice=v; u.lang = s.l==="it"?"it-IT":"en-US"; u.rate=.95; u.onend=u.onerror=res; window._u=u; speechSynthesis.speak(u); }); }
+function mark(i){ document.querySelectorAll("tr.play").forEach(t=>t.classList.remove("play")); if(i>=0 && $("tb").rows[i]) $("tb").rows[i].classList.add("play"); }
+function stop(){ run++; if(window.speechSynthesis) speechSynthesis.cancel(); mark(-1); }
+async function play(idx){
+  stop(); if(!window.speechSynthesis){ $("stat").textContent="Questo browser non può leggere ad alta voce."; return; }
+  if(!speechSynthesis.getVoices().length) await wait(400);
+  if(!voice("it")){ $("stat").textContent="Non trovo una voce italiana su questo dispositivo. Puoi comunque esportare lo script."; return; }
+  const me = run;
+  for(const o of idx.map(i=>S.words[i])){ if(!S.words.includes(o)) continue; mark(S.words.indexOf(o));
+    for(const s of steps(o)){ await say(s); if(me!==run) return; await wait(s.gap); if(me!==run) return; } }
+  mark(-1);
+}
+$("playAll").onclick = ()=> play(S.words.map((o,i)=>o.on?i:-1).filter(i=>i>=0));
+$("stop").onclick = stop;
+$("show").onclick = ()=>{ const t=$("out"), on=t.style.display!=="block"; t.style.display=on?"block":"none"; if(on) t.value=script(); $("show").textContent=on?"Nascondi testo":"Mostra testo"; };
+
+/* ============ SALVARE LO SCRIPT ACCANTO A QUESTA PAGINA ============
+   Come italianverbs.html: Chrome/Edge chiedono la cartella una volta sola, gli altri scaricano il file. */
+function db(){ return new Promise((ok,no)=>{ const r=indexedDB.open("italianvocabulary-export",1); r.onupgradeneeded=()=>r.result.createObjectStore("h"); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function dirGet(){ try{ const d=await db(); return await new Promise(r=>{ const q=d.transaction("h").objectStore("h").get("dir"); q.onsuccess=()=>r(q.result||null); q.onerror=()=>r(null); }); }catch(e){ return null; } }
+async function dirSet(h){ try{ const d=await db(); await new Promise(r=>{ const t=d.transaction("h","readwrite"); t.objectStore("h").put(h,"dir"); t.oncomplete=t.onerror=r; }); }catch(e){} }
+async function folder(){
+  let d = await dirGet();
+  if(d){ try{ if(await d.queryPermission({mode:"readwrite"})!=="granted" && await d.requestPermission({mode:"readwrite"})!=="granted") d=null; }catch(e){ d=null; } }
+  if(d){ try{ await d.getFileHandle("render-audio.sh"); return d; }catch(e){} }
+  $("stat").textContent = "Solo la prima volta: scegli la cartella ItalianVerbs, quella che contiene Crea_audio.command.";
+  d = await showDirectoryPicker({id:"italianvocabulary", mode:"readwrite", startIn:"documents"});
+  try{ await d.getFileHandle("render-audio.sh"); }
+  catch(e){ $("stat").textContent = "Nella cartella "+d.name+" non c'è render-audio.sh. Riprova e scegli la cartella ItalianVerbs."; return false; }
+  await dirSet(d); return d;
+}
+$("exp").onclick = async ()=>{
+  if(!S.words.some(o=>o.on)){ $("stat").textContent="Seleziona almeno una parola."; return; }
+  const name = fileName(), txt = script(); let d = null;
+  if(window.showDirectoryPicker){
+    try{ d = await folder(); if(d===false) return; }
+    catch(e){ if(e.name==="AbortError"){ stats(); return; } d=null; }
+    if(d) try{ const w = await (await d.getFileHandle(name,{create:true})).createWritable(); await w.write(txt); await w.close();
+      $("stat").innerHTML = "Salvato <b>"+name+"</b> nella cartella <b>"+esc(d.name)+"</b>. Ora fai doppio clic su <b>Crea_audio.command</b>."; return; }catch(e){ console.warn(e); }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  $("stat").innerHTML = "Scaricato <b>"+name+"</b>. Spostalo nella cartella <b>ItalianVerbs</b>, poi fai doppio clic su <b>Crea_audio.command</b>.";
+};
+$("order").value = S.order;
+$("order").onchange = ()=>{ stop(); S.order = $("order").value; done(); };
+done();
+</script>
+</body></html>

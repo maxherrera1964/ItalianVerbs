@@ -130,7 +130,17 @@ mkdir -p "$WORK/parts" "$WORK/segs" "$WORK/maps" "$WORK/synth" "$WORK/aiff"
 # format every tense block repeats the announcement, so a new part is started
 # only when the infinitive changes — one part per verb; its tenses are split
 # out later. Spaces become hyphens in the name: 07_rendersi-conto.
+#
+# Vocabulary scripts (italianvocabulary.html) open each word with a line
+# "¶VOC¶ <word>" instead. It is never spoken; it starts a new part, and the
+# .voc side file makes that part one flat file: <name>/07_braccio.m4a.
 awk -v dir="$WORK/parts" '
+  /^¶VOC¶ / {
+    fname = $0; sub(/^¶VOC¶ /, "", fname); gsub(/[ \/]+/, "-", fname)
+    if (file) close(file)
+    file = sprintf("%s/%02d_%s.txt", dir, ++voc, fname)
+    vf = file ".voc"; print fname > vf; close(vf); next
+  }
   /^\[\[slnc [0-9]+\]\] .*[a-zà-ù]+\. \[\[slnc 1000\]\]$/ {
     line = $0; sub(/\. \[\[slnc 1000\]\]$/, "", line)
     sub(/^.*\]\] /, "", line); verb = line
@@ -189,7 +199,9 @@ for f in "$WORK/parts/"*.txt; do
       END { if (ne > na) print "essere"; else if (na > ne) print "avere" }
     ' "$f")"
   fi
+  [ -f "$f.voc" ] && { aux="vocabolario"; : > "$WORK/maps/$b.voc"; }
   case "$aux" in
+    vocabolario)  dest="$OUT" ;;
     essere|avere) dest="$OUT/per-verbo-tempo/$aux/$b" ;;
     *)            dest="$OUT/per-verbo-tempo/$b"; aux="?" ;;
   esac
@@ -460,7 +472,9 @@ while IFS=$'\t' read -r t name; do
           -e 'alac.*Error submitting packet to decoder: Invalid data found when processing input$' "$ef" >&2 || true
   rm -f "$ef"
   if [ "$rc" -ne 0 ]; then echo "  error: ffmpeg failed on $b tense $t ($name)" >&2; continue; fi
-  afconvert -f m4af -d aac -s 2 -b "$RA_BITRATE" "$RA_WORK/aiff/$b.t$t.aiff" "$dest/$(printf '%02d' "$t")_$tn.m4a" < /dev/null
+  out="$dest/$(printf '%02d' "$t")_$tn.m4a"
+  if [ -f "$m/$b.voc" ]; then out="$dest/$b.m4a"; fi
+  afconvert -f m4af -d aac -s 2 -b "$RA_BITRATE" "$RA_WORK/aiff/$b.t$t.aiff" "$out" < /dev/null
   rm -f "$RA_WORK/aiff/$b.t$t.aiff"
   nt=$((nt + 1))
 done < "$m/$b.tenses"
@@ -477,6 +491,10 @@ ls "$WORK/parts" | grep '\.txt$' | sed 's/\.txt$//' | xargs -P "$JOBS" -n 1 "$WO
   || echo "  (some files failed — see the errors above)"
 echo "  assembling done in $(elapsed "$T_ASM")"
 
+if ls "$WORK/maps/"*.voc > /dev/null 2>&1; then
+  printf '\nDone — %s word(s) in %s\n  %s/\n' "$COUNT" "$(elapsed "$T_START")" "$OUT"
+  exit 0
+fi
 printf '\nDone — %s verb(s) in %s\n' "$COUNT" "$(elapsed "$T_START")"
 NE=$(find "$OUT/per-verbo-tempo/essere" -name '*.m4a' 2>/dev/null | wc -l | tr -d ' ')
 NA=$(find "$OUT/per-verbo-tempo/avere"  -name '*.m4a' 2>/dev/null | wc -l | tr -d ' ')
