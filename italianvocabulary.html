@@ -19,7 +19,7 @@
   textarea{min-height:96px;resize:vertical}
   .hint,.stat{font-size:13px;color:var(--dim);margin-top:8px} .hint b,.stat b{color:var(--txt)}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-  .lab{font-size:13px;color:var(--dim);min-width:150px}
+  .lab{font-size:13px;color:var(--dim);width:165px}
   .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer}
   .btn:hover{border-color:var(--dim)} .btn.main{background:var(--accent);border-color:var(--accent);color:#06210f}
   .chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);padding:6px 11px;border-radius:99px;font:13px/1.2 inherit;font-family:inherit;cursor:pointer}
@@ -62,7 +62,9 @@
   </div>
   <div class="box">
     <h2>Audio</h2>
-    <div class="row"><span class="lab">Pausa per ripetere</span><span id="cPause"></span></div>
+    <div class="row"><span class="lab">Pausa dopo ogni parola</span><span id="cWp"></span></div>
+    <div class="row"><span class="lab">Pausa dopo ogni frase</span><span id="cPause"></span></div>
+    <div class="row"><span class="lab">Pausa prima del nome successivo</span><span id="cEnd"></span></div>
     <div class="row"><span class="lab">Ripetizioni della frase</span><span id="cRep"></span></div>
     <div class="row"><span class="lab">Traduzione inglese</span><span id="cEn"></span></div>
     <div class="row"><span class="lab">Pronuncia con l'articolo</span><span id="cArt"></span></div>
@@ -402,6 +404,8 @@ function sortWords(){
   const az = (a,b)=>a.w.localeCompare(b.w,"it");
   S.words.sort(S.order==="new" ? (a,b)=>b.n-a.n : S.order==="za" ? (a,b)=>az(b,a) : az);
 }
+if(!S.wp) S.wp = Math.min(S.pause, 3000);      // pausa dopo una parola sola (braccio … braccia)
+if(!S.end) S.end = 2000;                       // pausa alla fine, prima del nome successivo
 let saveErr = false;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); saveErr=false; }catch(e){ saveErr=true; } }
 
@@ -509,13 +513,15 @@ function chips(id, key, opts){ const el=$(id); el.innerHTML="";
   opts.forEach(([v,l])=>{ const b=document.createElement("button"); b.className="chip"+(S[key]===v?" sel":""); b.textContent=l; b.style.margin="0 6px 4px 0"; b.setAttribute("aria-pressed",S[key]===v);
     b.onclick=()=>{ S[key]=v; save(); chips(id,key,opts); stats(); }; el.appendChild(b); }); }
 chips("cPause","pause",[[1000,"1 s"],[2000,"2 s"],[3000,"3 s"],[4000,"4 s"],[6000,"6 s"],[8000,"8 s"],[10000,"10 s"]]);
+chips("cWp","wp",[[500,"½ s"],[1000,"1 s"],[1500,"1,5 s"],[2000,"2 s"],[3000,"3 s"],[4000,"4 s"],[6000,"6 s"]]);
+chips("cEnd","end",[[1000,"1 s"],[2000,"2 s"],[3000,"3 s"],[5000,"5 s"],[8000,"8 s"]]);
 chips("cRep","rep",[[1,"1 volta"],[2,"2 volte"],[3,"3 volte"]]);
 chips("cEn","en",[[true,"Sì"],[false,"No"]]);
 chips("cArt","art",[[true,"Sì"],[false,"No"]]);
 const G = {m:"maschile", f:"femminile"};
 function steps(o){
   const r=[], it=(text,gap)=>r.push({l:"it",text,gap}), en=(text,gap)=>{ if(S.en && text) r.push({l:"en",text:/[.!?…]$/.test(text)?text:text+".",gap}); };
-  const wp = Math.min(S.pause, 3000);             // una parola sola richiede meno tempo di una frase
+  const wp = S.wp;
   it("La parola: "+o.w+",", 150);
   it("è "+(o.g===o.gp ? G[o.g]+(o.w===o.pl?" e invariabile":"") : G[o.g]+" al singolare e "+G[o.gp]+" al plurale")+".", 700);
   en(o.en, 900);
@@ -525,7 +531,8 @@ function steps(o){
     it(h,400);
     for(let k=0;k<S.rep;k++){ it(t,S.pause); if(k===0) en(e,1200); }
   });
-  r[r.length-1].gap = Math.max(r[r.length-1].gap, 2000);
+  const z = r[r.length-1];                        // se finisce con la frase italiana, resta il tempo per ripeterla
+  z.gap = z.l==="en" ? S.end : Math.max(z.gap, S.end);
   return r;
 }
 /* Formato per render-audio.sh: "¶VOC¶ nome" apre un nuovo file (non si pronuncia),
