@@ -93,6 +93,41 @@ body.nofam .chip.fam{display:none}
 .rule li{margin:5px 0}
 .rule b{color:var(--accent)}
 .note{color:var(--dim);font-size:13.5px;margin-top:18px}
+
+/* tabs, stories, quiz */
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;color:var(--txt);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--dim)}
+.btn[aria-selected=true],.btn[aria-pressed=true],.btn.main{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.btn:focus-visible,.sv:focus-visible{outline:3px solid var(--mov);outline-offset:2px}
+.story{margin-top:16px;border:1px solid var(--line);border-left-width:6px;border-radius:14px;padding:16px;background:var(--panel)}
+.story.mov{border-left-color:var(--mov)} .story.cam{border-left-color:var(--cam)} .story.alt{border-left-color:var(--alt)}
+.story h2{margin:0;font-size:19px}
+.story .meta{color:var(--dim);font-size:13.5px;margin:0 0 10px}
+.story .it{font-size:18px;line-height:1.85;margin:0;max-width:44em}
+.story .s.now{background:var(--mov-box);border-radius:6px}
+.story .eng{color:var(--dim);margin:10px 0 0;max-width:48em}
+.story .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.story .acts .btn{font-size:14px;padding:6px 12px}
+.sv{font:inherit;font-weight:700;background:none;border:0;border-bottom:2px solid currentColor;padding:0 1px;cursor:pointer;line-height:1.3}
+.mov .sv{color:var(--mov)} .cam .sv{color:var(--cam)} .alt .sv{color:var(--alt)}
+.sv.blank{border-bottom-style:dashed;font-weight:500;color:var(--dim)}
+.sv small{font-weight:500;font-size:13px;color:var(--dim)}
+.qset{display:grid;gap:14px}
+.qset .lbl{font-size:13.5px;font-weight:600;color:var(--dim);margin-bottom:6px}
+.qrow{display:flex;gap:8px;flex-wrap:wrap}
+.qset p{margin:0;color:var(--dim);font-size:14px}
+.qtop{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px;align-items:center}
+.qctx{color:var(--dim);margin:16px 0 0}
+.qq{font-size:22px;line-height:1.5;margin:8px 0 16px;font-weight:600}
+.qq .gap{color:var(--accent)}
+.qin{font:inherit;font-size:18px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--dim);background:var(--bg);color:var(--txt);width:min(100%,300px)}
+.qfb{margin:14px 0;min-height:1.5em}
+.qfb .ok{color:var(--cam);font-weight:700} .qfb .no{color:var(--accent);font-weight:700}
+.qmiss{padding-left:18px}
+#axBox{margin-top:12px} #axBox summary{cursor:pointer}
+#axOut{width:100%;height:180px;font:12px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px}
 </style>
 </head>
 <body>
@@ -100,6 +135,13 @@ body.nofam .chip.fam{display:none}
 <h1>Verbi con l'ausiliare <i>essere</i></h1>
 <p class="sub">The 81 verbs in your conjugator that form the passato prossimo with <i>essere</i>, grouped by meaning · tap a verb for more</p>
 
+<div class="tabs" role="tablist">
+  <button type="button" class="btn" role="tab" id="tMap" aria-selected="true">Mappa</button>
+  <button type="button" class="btn" role="tab" id="tStories" aria-selected="false">Storie</button>
+  <button type="button" class="btn" role="tab" id="tQuiz" aria-selected="false">Quiz</button>
+</div>
+
+<div id="vMap">
 <div class="card">
 <svg class="map" viewBox="0 0 900 250" role="img" aria-label="Essere branches into three groups: motion, change of state, and other verbs">
   <path class="lnk" d="M404 125 C 360 125, 350 70, 311 70"/>
@@ -159,6 +201,34 @@ body.nofam .chip.fam{display:none}
   </ul>
 </div>
 <p class="note">Built from the auxiliaries in italianverbs.html, which were checked against Wiktionary and Treccani. Group boundaries are a study aid: a few verbs could sit in two groups (<i>apparire</i> is also "to seem"; <i>sorgere</i> and <i>tramontare</i> are the sun moving but also mean "to arise" and "to fade"; <i>restare</i> and <i>rimanere</i> are often taught next to the motion verbs as "not moving").</p>
+</div><!-- /vMap -->
+
+<section id="vStories" hidden>
+  <p class="sub" id="stIntro"></p>
+  <div class="controls">
+    <label><input type="checkbox" id="stHide"> hide the verbs (tap to reveal)</label>
+    <label><input type="checkbox" id="stEn"> show English</label>
+    <label><input type="checkbox" id="stPause" checked> pause after each sentence so I can repeat</label>
+  </div>
+  <details class="card" id="axBox">
+    <summary><b>File audio</b> · one sound file per story, with Crea_audio.command</summary>
+    <div class="qset" style="margin-top:14px">
+      <div><div class="lbl">Stories</div><div class="qrow" id="axStories"></div></div>
+      <div><div class="lbl">Pause after each Italian sentence, to repeat it</div><div class="qrow" id="axPause"></div></div>
+      <div class="controls" style="margin:0">
+        <label><input type="checkbox" id="axVerbs" checked> start with the verbs and their meanings</label>
+        <label><input type="checkbox" id="axEn" checked> English after each sentence</label>
+        <label><input type="checkbox" id="axFull" checked> end with the whole story, no pauses</label>
+      </div>
+      <div class="qrow"><button type="button" class="btn main" id="axGo">Export audio script</button><button type="button" class="btn" id="axShow">Show text</button></div>
+      <p id="axStat" aria-live="polite"></p>
+      <textarea id="axOut" readonly hidden aria-label="Audio script"></textarea>
+    </div>
+  </details>
+  <div id="stList"></div>
+</section>
+
+<section id="vQuiz" hidden><div class="card" id="qBox"></div></section>
 </main>
 
 <script>
@@ -347,6 +417,359 @@ if(!document.querySelector(".chip.fam")){                     // every verb is i
 root.addEventListener("click", e=>{ const c=e.target.closest(".chip"); if(c) c.classList.toggle("open"); });
 document.getElementById("showPP").addEventListener("change", e=>document.body.classList.toggle("nopp", !e.target.checked));
 document.getElementById("showFam").addEventListener("change", e=>document.body.classList.toggle("nofam", !e.target.checked));
+
+/* ===== stories + quiz =====
+   A verb in a story is written {INFINITIVE|FORM}. Every verb in GROUPS appears in exactly one story. */
+const STORIES = [
+ {g:"mov", t:"La giornata storta di Marta", e:"Marta's bad day", s:[
+  ["Marta {uscire|è uscita} di casa presto ed {andare|è andata} in stazione.","Marta left home early and went to the station."],
+  ["{salire|È salita} sul treno ed {partire|è partita} per Firenze.","She got on the train and left for Florence."],
+  ["{arrivare|È arrivata} alle dieci, {scendere|è scesa} dal treno ed {entrare|è entrata} in un bar.","She arrived at ten, got off the train and went into a café."],
+  ["{inciampare|È inciampata} in una sedia, {scivolare|è scivolata} sul pavimento bagnato ed {cadere|è caduta} davanti a tutti!","She tripped over a chair, slipped on the wet floor and fell in front of everyone!"],
+  ["Per la vergogna {scappare|è scappata} via ed {tornare|è tornata} in stazione.","Out of embarrassment she ran off and went back to the station."],
+  ["{rientrare|È rientrata} a casa alle otto di sera.","She got back home at eight in the evening."]]},
+ {g:"mov", t:"La fuga di Bruno", e:"Bruno's getaway", s:[
+  ["Una notte il ladro Bruno {evadere|è evaso} dal carcere ed {fuggire|è fuggito} su una barca.","One night Bruno the thief broke out of prison and fled on a boat."],
+  ["La polizia {sopraggiungere|è sopraggiunta} subito, ma lui {sfuggire|è sfuggito} alle guardie.","The police turned up right away, but he slipped past the guards."],
+  ["Poi la barca ha urtato uno scoglio: Bruno {precipitare|è precipitato} in acqua e la barca {affondare|è affondata}.","Then the boat hit a rock: Bruno plunged into the water and the boat sank."],
+  ["Bruno {emergere|è emerso} per un attimo, un'onda lo ha coperto, ma lui {riemergere|è riemerso} poco dopo.","Bruno came up for a moment, a wave covered him, but he resurfaced soon after."],
+  ["Un pescatore lo ha salvato e Bruno {sbarcare|è sbarcato} su un'isola proprio quando il sole {sorgere|è sorto}.","A fisherman saved him, and Bruno landed on an island just as the sun rose."]]},
+ {g:"mov", t:"Il tesoro in montagna", e:"The mountain treasure", s:[
+  ["Una lettera {pervenire|è pervenuta} alla professoressa Rossi: la notizia di un tesoro {provenire|è provenuta} da un monastero in montagna.","A letter reached Professor Rossi: news of a treasure had come from a mountain monastery."],
+  ["Due colleghi {venire|sono venuti} con lei.","Two colleagues came with her."],
+  ["L'aereo {atterrare|è atterrato} a Torino e il gruppo {giungere|è giunto} al monastero la sera.","The plane landed in Turin and the group reached the monastery in the evening."],
+  ["La mattina dopo la professoressa {ascendere|è ascesa} alla cima.","The next morning the professor ascended to the summit."],
+  ["Le ore {scorrere|sono scorse} veloci e il sole {tramontare|è tramontato}.","The hours flowed by and the sun set."],
+  ["Senza tesoro, la professoressa {discendere|è discesa} a valle, {risalire|è risalita} in macchina ed {ripartire|è ripartita}.","With no treasure, the professor came down to the valley, got back in the car and set off again."],
+  ["{ritornare|È ritornata} a Roma ed {rincasare|è rincasata} a mezzanotte.","She returned to Rome and got home at midnight."]]},
+ {g:"cam", t:"La lunga vita di Ugo", e:"Ugo's long life", s:[
+  ["Ugo {nascere|è nato} nel 1920, {crescere|è cresciuto} in campagna ed {diventare|è diventato} medico.","Ugo was born in 1920, grew up in the country and became a doctor."],
+  ["{ingrassare|È ingrassato} a forza di tiramisù, poi {dimagrire|è dimagrito}.","He put on weight from all the tiramisù, then he lost it."],
+  ["Con gli anni {invecchiare|è invecchiato}: si è ammalato ed {peggiorare|è peggiorato}, ma alla fine {guarire|è guarito}.","Over the years he aged: he fell ill and got worse, but in the end he recovered."],
+  ["Poi ha conosciuto Ada ed {ringiovanire|è ringiovanito} di vent'anni!","Then he met Ada and looked twenty years younger!"],
+  ["A cento anni ha vinto alla lotteria: {impallidire|è impallidito}, {svenire|è svenuto} ed {morire|è morto} felice.","At a hundred he won the lottery: he turned pale, fainted and died happy."]]},
+ {g:"cam", t:"Il mago Zeno", e:"Zeno the magician", s:[
+  ["Il mago Zeno {apparire|è apparso} sul palco in una nuvola di fumo.","Zeno the magician appeared on stage in a cloud of smoke."],
+  ["Un coniglio bianco {comparire|è comparso} sul tavolo, poi {sparire|è sparito} nel cappello.","A white rabbit showed up on the table, then vanished into the hat."],
+  ["Un palloncino {scoppiare|è scoppiato} e una scatola di fuochi d'artificio {esplodere|è esplosa}!","A balloon burst and a box of fireworks exploded!"],
+  ["Il pubblico {impazzire|è impazzito}.","The audience went crazy."],
+  ["Zeno {arrossire|è arrossito} e {scomparire|è scomparso} dietro il sipario.","Zeno blushed and disappeared behind the curtain."]]},
+ {g:"cam", t:"Il giardino della contessa", e:"The countess's garden", s:[
+  ["Il giardino della contessa {divenire|è divenuto} famoso e a maggio le rose {fiorire|sono fiorite}.","The countess's garden became famous, and in May the roses bloomed."],
+  ["Poi, troppa pioggia: le lumache {annegare|sono annegate}, le piantine {affogare|sono affogate} nel fango e le mele {marcire|sono marcite}.","Then, too much rain: the snails drowned, the seedlings were swamped in mud and the apples rotted."],
+  ["Il numero dei visitatori {decrescere|è decresciuto}, la licenza {scadere|è scaduta} e la villa {decadere|è decaduta}.","The number of visitors decreased, the license expired and the villa fell into decline."],
+  ["Ma in primavera il giardino {rinascere|è rinato}.","But in spring the garden was reborn."]]},
+ {g:"alt", t:"La cena troppo cara", e:"The overpriced dinner, told by Marco", s:[
+  ["Che cosa {succedere|è successo}?","What happened?"],
+  ["La cena mi {piacere|è piaciuta} ed {durare|è durata} tre ore, ma {costare|è costata} 300 euro!","I liked the dinner and it lasted three hours, but it cost 300 euros!"],
+  ["Il conto mi {sembrare|è sembrato} troppo alto.","The bill seemed too high to me."],
+  ["I soldi non {bastare|sono bastati}, io non {riuscire|sono riuscito} a pagare e {rimanere|sono rimasto} seduto lì.","The money wasn't enough, I didn't manage to pay and I stayed sitting there."],
+  ["Il direttore {intervenire|è intervenuto}: gli {dispiacere|è dispiaciuto} per me, ma ho lavato i piatti fino a mezzanotte.","The manager stepped in: he felt sorry for me, but I washed dishes until midnight."],
+  ["La serata {essere|è stata} terribile.","The evening was terrible."]]},
+ {g:"alt", t:"Natale nella baita", e:"Christmas in the cabin, told by Luca and Giulia (noi)", s:[
+  ["A Natale noi {stare|siamo stati} in una baita in montagna.","At Christmas we stayed in a mountain cabin."],
+  ["{piovere|È piovuto} per due giorni, poi {nevicare|è nevicato} per tre.","It rained for two days, then it snowed for three."],
+  ["Ci {capitare|è capitato} di tutto!","All sorts of things happened to us!"],
+  ["Una sera {accadere|è accaduto} il peggio: la luce {mancare|è mancata} e {occorrere|sono occorse} sei ore per ripararla.","One evening the worst happened: the power went out and it took six hours to fix it."],
+  ["Noi {restare|siamo restati} al buio e la notte ci {parere|è parsa} infinita.","We stayed in the dark and the night seemed endless to us."],
+  ["Con quella neve non ci {convenire|è convenuto} uscire.","With that snow it wasn't worth going out."],
+  ["Ma noi {sopravvivere|siamo sopravvissuti}, e ne {valere|è valsa} la pena!","But we survived, and it was worth it!"]]},
+ {g:"alt", t:"Il mistero del quadro", e:"The mystery of the painting", s:[
+  ["Il furto {avvenire|è avvenuto} di notte.","The theft took place at night."],
+  ["Il quadro {appartenere|è appartenuto} per secoli alla famiglia del conte.","The painting belonged to the count's family for centuries."],
+  ["Il lavoro dell'ispettrice {consistere|è consistito} nell'interrogare tutti, ma poi {sopravvenire|sono sopravvenute} delle complicazioni.","The inspector's work consisted of questioning everyone, but then some complications arose."],
+  ["Molti dubbi {sussistere|sono sussistiti} per settimane.","Many doubts remained for weeks."],
+  ["Alla fine l'ispettrice {ricorrere|è ricorsa} a un esperto e il quadro {risultare|è risultato} falso: per secoli {esistere|è esistita} solo una copia!","In the end the inspector turned to an expert and the painting turned out to be fake: for centuries only a copy had existed!"],
+  ["Il silenzio del conte {equivalere|è equivalso} a una confessione.","The count's silence amounted to a confession."],
+  ["Tutto {dipendere|è dipeso} da un piccolo errore nella firma, e al conte {rincrescere|è rincresciuto} molto.","It all came down to a small mistake in the signature, and the count was very sorry."]]},
+];
+
+/* [sentence, essere form, avere form, right one, why] */
+const EA = [
+ ["Luca ___ salito sul treno.","è","ha","è","He moved. No object."],
+ ["Luca ___ salito le scale di corsa.","è","ha","ha","<i>Le scale</i> is a direct object."],
+ ["Marco ___ sceso dall'autobus.","è","ha","è","He moved. No object."],
+ ["Marco ___ sceso le scale.","è","ha","ha","<i>Le scale</i> is a direct object."],
+ ["Mio figlio ___ cresciuto molto quest'anno.","è","ha","è","He changed. No object."],
+ ["Il nonno ___ cresciuto tre figli.","è","ha","ha","He raised <i>tre figli</i>: direct object."],
+ ["Ieri io ___ camminato per due ore.","sono","ho","ho","<i>Camminare</i> is an activity with no destination."],
+ ["Paolo ___ dormito fino a tardi.","è","ha","ha","No object, but <i>dormire</i> is an activity, so avere."],
+ ["Il film ___ finito alle dieci.","è","ha","è","The film itself ended. No object."],
+ ["Luca ___ finito i compiti.","è","ha","ha","<i>I compiti</i> is a direct object."],
+ ["Il paziente ___ guarito in fretta.","è","ha","è","He got better: change of state."],
+ ["Il medico ___ guarito il paziente.","è","ha","ha","He cured <i>il paziente</i>: direct object."],
+ ["Il ladro ___ evaso dal carcere.","è","ha","è","He got out: movement."],
+ ["L'imprenditore ___ evaso le tasse.","è","ha","ha","<i>Le tasse</i> is a direct object."],
+ ["Il treno ___ partito in ritardo.","è","ha","è","Movement."],
+ ["Il signor Bianchi ___ viaggiato molto.","è","ha","ha","<i>Viaggiare</i> is an activity with no destination."],
+ ["Carlo ___ corso a casa.","è","ha","è","<i>Correre</i> with a destination takes essere."],
+ ["Carlo ___ corso per un'ora.","è","ha","ha","<i>Correre</i> as an activity takes avere."],
+ ["Il prezzo ___ aumentato.","è","ha","è","The price changed. No object."],
+ ["Il negozio ___ aumentato i prezzi.","è","ha","ha","<i>I prezzi</i> is a direct object."],
+ ["Il concerto ___ durato due ore.","è","ha","è","Duration. <i>Due ore</i> says how long; it isn't an object."],
+ ["Che cosa ___ successo?","è","ha","è","Things that happen take essere."],
+ ["Il corso ___ cominciato ieri.","è","ha","è","The course itself began. No object."],
+ ["Luca ___ cominciato un corso.","è","ha","ha","<i>Un corso</i> is a direct object."],
+ ["Il film mi ___ piaciuto.","è","ha","è","The film is the subject; <i>mi</i> means \"to me\"."],
+ ["Il mio cane mi ___ mancato.","è","ha","è","The dog is the subject; <i>mi</i> means \"to me\"."],
+ ["L'arciere ___ mancato il bersaglio.","è","ha","ha","He missed <i>il bersaglio</i>: direct object."],
+ ["Il tempo ___ peggiorato.","è","ha","è","The weather changed. No object."],
+ ["Il tuo commento ___ peggiorato le cose.","è","ha","ha","<i>Le cose</i> is a direct object."],
+ ["Il nemico ___ affondato la nave.","è","ha","ha","He sank <i>la nave</i>: direct object."],
+ ["Giorgio ___ nuotato in piscina.","è","ha","ha","<i>Nuotare</i> is an activity."],
+ ["Davide ___ riuscito a finire.","è","ha","è","<i>Riuscire</i> always takes essere."],
+ ["Quel taglio ti ___ invecchiato.","è","ha","ha","It made <i>you</i> look older: <i>ti</i> is a direct object."],
+ ["Andrea ___ ballato tutta la notte.","è","ha","ha","<i>Ballare</i> is an activity."],
+ ["Andrea ___ rimasto a casa.","è","ha","è","Staying takes essere."],
+ ["Andrea ___ passato da casa mia.","è","ha","è","He came by: movement."],
+ ["Andrea ___ passato le vacanze a Roma.","è","ha","ha","<i>Le vacanze</i> is a direct object."],
+];
+
+(()=>{
+const $ = id => document.getElementById(id);
+const VERBS = GROUPS.flatMap(g=>g.subs.flatMap(s=>s.v.map(v=>({inf:v[0],pp:v[1],en:v[2],g:g.id}))));
+const BY = Object.fromEntries(VERBS.map(v=>[v.inf,v]));
+const TOK = /\{([^|]+)\|([^}]+)\}/g;
+const plain = s => s.replace(TOK,"$2");
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* tabs */
+const TABS = {tMap:"vMap",tStories:"vStories",tQuiz:"vQuiz"};
+function show(tab){
+  for(const t in TABS){ $(t).setAttribute("aria-selected", t===tab); $(TABS[t]).hidden = t!==tab; }
+  stopTalk();
+}
+for(const t in TABS) $(t).addEventListener("click",()=>show(t));
+
+/* ---- stories ---- */
+$("stIntro").textContent = `${STORIES.length} short stories that use all ${VERBS.length} verbs · tap a verb to see its infinitive`;
+const NAMES = {mov:"Movimento",cam:"Cambiamento di stato",alt:"Altri verbi"};
+$("stList").innerHTML = STORIES.map((st,i)=>{
+  const n = st.s.reduce((a,x)=>a+x[0].match(TOK).length,0);
+  return `<article class="story ${st.g}"><h2>${i+1}. ${st.t}</h2>
+    <p class="meta">${st.e} · ${NAMES[st.g]} · ${n} verbs</p>
+    <p class="it">${st.s.map(x=>`<span class="s">${x[0].replace(TOK,(m,inf,f)=>`<button type="button" class="sv" data-inf="${inf}" data-f="${f}"></button>`)}</span>`).join(" ")}</p>
+    <p class="eng" lang="en" hidden>${st.s.map(x=>x[1]).join(" ")}</p>
+    <div class="acts"><button type="button" class="btn" data-talk="${i}">▶ Listen</button></div></article>`;
+}).join("");
+function paint(b){
+  const hide = $("stHide").checked, on = b.dataset.on==="1";
+  b.classList.toggle("blank", hide && !on);
+  b.innerHTML = hide ? (on ? b.dataset.f : `___ (${b.dataset.inf})`)
+                     : b.dataset.f + (on ? ` <small>(${b.dataset.inf}: ${esc(BY[b.dataset.inf].en)})</small>` : "");
+}
+const svs = [...document.querySelectorAll(".sv")];
+svs.forEach(paint);
+$("stHide").addEventListener("change",()=>svs.forEach(b=>{b.dataset.on="";paint(b);}));
+$("stEn").addEventListener("change",e=>document.querySelectorAll(".story .eng").forEach(p=>p.hidden=!e.target.checked));
+
+/* read aloud, sentence by sentence */
+const synth = window.speechSynthesis;
+let talk = 0, timer = null;
+function stopTalk(){
+  talk++; clearTimeout(timer); if(synth) synth.cancel();
+  document.querySelectorAll(".s.now").forEach(x=>x.classList.remove("now"));
+  document.querySelectorAll("[data-talk]").forEach(b=>{b.textContent="▶ Listen";b.dataset.playing="";});
+}
+function play(i,btn){
+  stopTalk(); const me = talk, spans = btn.closest(".story").querySelectorAll(".s");
+  btn.textContent="■ Stop"; btn.dataset.playing="1";
+  const step = k => {
+    if(me!==talk) return;
+    spans.forEach((x,j)=>x.classList.toggle("now",j===k));
+    if(k>=spans.length) return stopTalk();
+    const u = new SpeechSynthesisUtterance(plain(STORIES[i].s[k][0]));
+    u.lang="it-IT"; u.rate=.9;
+    const v = synth.getVoices().find(v=>/^it/i.test(v.lang)); if(v) u.voice=v;
+    const t0 = Date.now();
+    u.onend = ()=>{ if(me===talk) timer=setTimeout(()=>step(k+1), $("stPause").checked ? (Date.now()-t0)*1.2+600 : 250); };
+    u.onerror = ()=>{ if(me===talk) stopTalk(); };
+    synth.speak(u);
+  };
+  step(0);
+}
+$("stList").addEventListener("click",e=>{
+  const v=e.target.closest(".sv"); if(v){ v.dataset.on = v.dataset.on==="1"?"":"1"; paint(v); return; }
+  const t=e.target.closest("[data-talk]"); if(t) t.dataset.playing ? stopTalk() : play(+t.dataset.talk,t);
+});
+if(!synth) document.querySelectorAll("[data-talk]").forEach(b=>b.hidden=true);
+
+/* ---- audio files: script for Crea_audio.command / render-audio.sh ----
+   Same format as italianvocabulary.html: a "¶VOC¶ name" line starts a new file
+   (NN_name.m4a), "¶EN¶ " = English voice, [[slnc N]] = silence in milliseconds. */
+const AX = {on:new Set(STORIES.map((_,i)=>i)), pause:6000};
+function axDraw(){
+  $("axStories").innerHTML = STORIES.map((s,i)=>`<button type="button" class="btn" data-i="${i}" aria-pressed="${AX.on.has(i)}">${s.t}</button>`).join("");
+  $("axPause").innerHTML = [2,4,6,8,10].map(n=>`<button type="button" class="btn" data-p="${n*1000}" aria-pressed="${AX.pause===n*1000}">${n}s</button>`).join("");
+  $("axOut").hidden = true;
+  $("axStat").textContent = AX.on.size ? `${AX.on.size} ${AX.on.size===1?"story":"stories"} = ${AX.on.size} sound ${AX.on.size===1?"file":"files"}.` : "Pick at least one story.";
+}
+/* "to leave / to depart" → "to leave, or to depart"; "to please (= to like)" → "to please, meaning to like" */
+const axMean = s => s.replace(/\s*\/\s*/g,", or ").replace(/\s*\(= ([^)]*)\)/g,", meaning $1").replace(/\s*\(formal\)/g,", formal").replace(/[()]/g,"");
+function axScript(){
+  const verbs=$("axVerbs").checked, en=$("axEn").checked, full=$("axFull").checked;
+  return STORIES.filter((_,i)=>AX.on.has(i)).map(st=>{
+    const L=["¶VOC¶ "+st.t.replace(/[\s'"’\/]+/g,"-"), "[[slnc 500]]", st.t+". [[slnc 1500]]"];
+    if(verbs){
+      L.push("I verbi di questa storia. [[slnc 1000]]");
+      st.s.forEach(([it])=>{ for(const m of it.matchAll(TOK)) L.push(m[1]+". [[slnc 600]]", "¶EN¶ "+axMean(BY[m[1]].en)+". [[slnc 1000]]"); });
+      L.push("E adesso, la storia. [[slnc 1500]]");
+    }
+    st.s.forEach(([it,e])=>{
+      L.push(plain(it)+` [[slnc ${AX.pause}]]`);
+      if(en) L.push("¶EN¶ "+e+" [[slnc 1200]]");
+    });
+    if(full){ L.push("Adesso ascolta tutta la storia. [[slnc 1500]]"); st.s.forEach(([it])=>L.push(plain(it)+" [[slnc 400]]")); }
+    L.push("[[slnc 1000]]");
+    return L.join("\n");
+  }).join("\n")+"\n";
+}
+function axName(){
+  const d=new Date(), z=n=>String(n).padStart(2,"0");
+  return `audio-script-storie-essere-${AX.on.size}storie-pausa${AX.pause/1000}s-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.txt`;
+}
+/* the script must land in ItalianVerbs (one level above this page), next to Crea_audio.command */
+function axDb(){ return new Promise((ok,no)=>{ const r=indexedDB.open("verbiessere-export",1); r.onupgradeneeded=()=>r.result.createObjectStore("h"); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function axKeep(h){ try{ const db=await axDb(); return await new Promise(ok=>{
+  const t=db.transaction("h",h===undefined?"readonly":"readwrite"), o=t.objectStore("h"), q = h===undefined?o.get("dir"):o.put(h,"dir");
+  t.oncomplete=()=>ok(q.result||null); t.onerror=t.onabort=()=>ok(null); }); }catch(e){ return null; } }
+async function axFolder(){
+  let d=await axKeep();
+  if(d) try{
+    if(await d.queryPermission({mode:"readwrite"})!=="granted" && await d.requestPermission({mode:"readwrite"})!=="granted") d=null;
+    else await d.getFileHandle("Crea_audio.command");
+  }catch(e){ d=null; }
+  if(d) return d;
+  $("axStat").innerHTML="First time only: choose the <b>ItalianVerbs</b> folder, the one that holds Crea_audio.command (not Flashcards).";
+  d=await showDirectoryPicker({id:"verbiessere",mode:"readwrite",startIn:"documents"});
+  try{ await d.getFileHandle("Crea_audio.command"); }
+  catch(e){ $("axStat").innerHTML=`<b>${esc(d.name)}</b> doesn't contain Crea_audio.command. Export again and choose <b>ItalianVerbs</b>.`; return false; }
+  await axKeep(d); return d;
+}
+async function axExport(){
+  if(!AX.on.size) return axDraw();
+  const txt=axScript(), name=axName(), then="Now double-click <b>Crea_audio.command</b>.";
+  if(window.showDirectoryPicker) try{
+    const d=await axFolder(); if(d===false) return;
+    const w=await (await d.getFileHandle(name,{create:true})).createWritable(); await w.write(txt); await w.close();
+    $("axStat").innerHTML=`Saved <b>${name}</b> in <b>${esc(d.name)}</b>. ${then}`; return;
+  }catch(e){ if(e.name==="AbortError") return axDraw(); console.warn("folder save failed, downloading instead",e); }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);
+  $("axStat").innerHTML=`Downloaded <b>${name}</b>. Move it into the <b>ItalianVerbs</b> folder. ${then}`;
+}
+$("axBox").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.i){ const i=+b.dataset.i; AX.on.has(i)?AX.on.delete(i):AX.on.add(i); axDraw(); }
+  else if(b.dataset.p){ AX.pause=+b.dataset.p; axDraw(); }
+  else if(b.id==="axGo") axExport();
+  else if(b.id==="axShow"){ $("axOut").value=axScript(); $("axOut").hidden=!$("axOut").hidden; }
+});
+$("axVerbs").addEventListener("change",axDraw); $("axEn").addEventListener("change",axDraw); $("axFull").addEventListener("change",axDraw);
+axDraw();
+
+/* ---- quiz ---- */
+const KEY="verbiEssereMissed";
+let missed = new Set();
+try{ missed = new Set(JSON.parse(localStorage.getItem(KEY)||"[]").filter(x=>BY[x])); }catch(e){}
+const save = ()=>{ try{ localStorage.setItem(KEY,JSON.stringify([...missed])); }catch(e){} };
+
+const CLOZE = {};
+STORIES.forEach(st=>st.s.forEach((x,k)=>{
+  for(const m of x[0].matchAll(TOK)) CLOZE[m[1]] = {inf:m[1],form:m[2],raw:x[0],title:st.t,prev:k?plain(st.s[k-1][0]):""};
+}));
+const BOTH = new Set(["atterrare","inciampare","appartenere","piovere","nevicare"]);   // avere also accepted
+const low = s => s.toLowerCase().trim().replace(/[’`´]/g,"'").replace(/\s+/g," ").replace(/[.!?]+$/,"");
+const bare = s => low(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\be'/g,"e");
+
+const opt = {mode:"cloze", scope:"all", n:"10"};
+const MODES = {
+  cloze:["Completa la storia","Type the missing verb with its auxiliary, for example <i>è andata</i>. Watch the agreement."],
+  pp:["Participio","See the infinitive, type the participle: <i>scendere → sceso</i>."],
+  ea:["Essere o avere?","Pick the auxiliary. Includes the verbs that switch when there is an object."]};
+let Q=null;
+
+function setup(){
+  Q=null;
+  if(opt.scope==="missed" && !missed.size) opt.scope="all";
+  const row=(k,items)=>`<div class="qrow">${items.map(([v,l])=>`<button type="button" class="btn" data-k="${k}" data-v="${v}" aria-pressed="${opt[k]===v}">${l}</button>`).join("")}</div>`;
+  $("qBox").innerHTML=`<div class="qset">
+    <div><div class="lbl">Quiz</div>${row("mode",Object.entries(MODES).map(([k,v])=>[k,v[0]]))}</div>
+    <p>${MODES[opt.mode][1]}</p>
+    ${opt.mode==="ea"?"":`<div><div class="lbl">Verbs</div>${row("scope",[["all","All"],["mov","Movimento"],["cam","Cambiamento"],["alt","Altri"]].concat(missed.size?[["missed",`Da ripassare (${missed.size})`]]:[]))}</div>`}
+    <div><div class="lbl">Questions</div>${row("n",[["10","10"],["20","20"],["999","All"]])}</div>
+    <div><button type="button" class="btn main" id="qGo">Start</button></div></div>`;
+}
+function start(){
+  let pool;
+  if(opt.mode==="ea") pool = EA.map(x=>({ea:x}));
+  else pool = VERBS.filter(v=>opt.scope==="all"||(opt.scope==="missed"?missed.has(v.inf):v.g===opt.scope)).map(v=>({v}));
+  pool = shuffle(pool).slice(0,+opt.n);
+  Q={list:pool,total:pool.length,done:0,first:0,wrong:[]};
+  ask();
+}
+function ask(){
+  const q=Q.list[0]; if(!q) return finish();
+  let ctx="",qq,ans;
+  if(q.ea){
+    qq=q.ea[0].replace("___",'<span class="gap">___</span>');
+    ans=`<div class="qrow"><button type="button" class="btn" data-a="${q.ea[1]}">${q.ea[1]}</button><button type="button" class="btn" data-a="${q.ea[2]}">${q.ea[2]}</button></div>`;
+  }else{
+    if(opt.mode==="pp"){ qq=`${q.v.inf} → <span class="gap">___</span>`; ctx=esc(q.v.en); }
+    else{ const c=CLOZE[q.v.inf]; ctx=`<i>${c.title}</i>${c.prev?` · ${c.prev}`:""}`;
+      qq=c.raw.replace(TOK,(m,inf,f)=>inf===c.inf?`<span class="gap">___ (${inf})</span>`:f); }
+    ans=`<form class="qrow" id="qForm"><input class="qin" id="qIn" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn main">Check</button></form>`;
+  }
+  $("qBox").innerHTML=`<div class="qtop"><span>${q.again?"Try again · ":""}${Q.done} of ${Q.total} done</span><button type="button" class="btn" id="qQuit">Quit</button></div>
+    <p class="qctx">${ctx}</p><p class="qq">${qq}</p>${ans}<div class="qfb" id="qFb" aria-live="polite"></div>`;
+  const i=$("qIn"); if(i) i.focus();
+}
+function grade(q,a){
+  if(q.ea) return {ok:a===q.ea[3], right:q.ea[0].replace("___",`<b>${q.ea[3]}</b>`), note:q.ea[4]};
+  const v=q.v;
+  if(opt.mode==="pp"){
+    const g=bare(a).replace(/^(e|ha|sono|ho) /,""), p=v.pp;
+    return {ok:g.slice(0,-1)===p.slice(0,-1)&&/[oaie]$/.test(g), right:`<b>${p}</b>`, note:""};
+  }
+  const f=low(CLOZE[v.inf].form), aux=f.split(" ")[0], ok=bare(a)===bare(f);
+  if(ok) return {ok, right:`<b>${f}</b>`, note: low(a)!==f ? "Remember the accent: <i>è</i>." : ""};
+  if(BOTH.has(v.inf) && bare(a)==="ha "+v.pp) return {ok:true, right:`<b>${f}</b>`, note:"<i>Avere</i> is also accepted with this verb."};
+  const [ga,gp=""]=bare(a).split(" ");
+  let note="";
+  if(/^(ho|hai|ha|abbiamo|avete|hanno)$/.test(ga)) note="This verb takes <i>essere</i>.";
+  else if(ga===bare(aux) && gp.slice(0,-1)===v.pp.slice(0,-1)) note="Right verb, but the ending has to agree with the subject.";
+  else if(!gp) note="Write the auxiliary and the participle.";
+  return {ok:false, right:`<b>${f}</b>`, note};
+}
+function answer(a){
+  if(!Q||Q.locked||!a.trim()) return;
+  Q.locked=true;
+  const q=Q.list.shift(), r=grade(q,a);
+  if(r.ok){ Q.done++; if(!q.again){ Q.first++; if(q.v) missed.delete(q.v.inf); } }
+  else{ if(!q.again) Q.wrong.push(r.right+(q.v?` (${q.v.inf})`:"")); if(q.v) missed.add(q.v.inf);
+    q.again=true; Q.list.splice(Math.min(3,Q.list.length),0,q); }
+  save();
+  document.querySelectorAll("#qBox [data-a],#qForm button,#qIn").forEach(x=>x.disabled=true);
+  $("qFb").innerHTML=`<p>${r.ok?'<span class="ok">✓ Giusto!</span>':'<span class="no">✗ Non proprio.</span>'} ${r.right}${r.note?`<br>${r.note}`:""}</p><button type="button" class="btn main" id="qNext">Next</button>`;
+  $("qNext").focus();
+}
+function finish(){
+  const w=Q.wrong;
+  $("qBox").innerHTML=`<h2 style="margin:0 0 6px">${Q.first} of ${Q.total} right first time</h2>
+    ${w.length?`<p>Review these:</p><ul class="qmiss">${w.map(x=>`<li>${x}</li>`).join("")}</ul>`:"<p>Perfetto! Nessun errore.</p>"}
+    <div class="qrow"><button type="button" class="btn main" id="qGo">Another round</button><button type="button" class="btn" id="qQuit">Change quiz</button></div>`;
+}
+$("qBox").addEventListener("submit",e=>{ e.preventDefault(); answer($("qIn").value); });
+$("qBox").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.k){ opt[b.dataset.k]=b.dataset.v; setup(); }
+  else if(b.dataset.a) answer(b.dataset.a);
+  else if(b.id==="qGo") start();
+  else if(b.id==="qQuit") setup();
+  else if(b.id==="qNext"){ Q.locked=false; ask(); }
+});
+setup();
+})();
 </script>
 </body>
 </html>
